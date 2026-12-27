@@ -279,13 +279,72 @@ body.sizing #sizePicker{background:transparent;backdrop-filter:none;box-shadow:n
 .tour-floating .tour-child::before{display:none}
 #tourNext{margin-left:auto;background:#85243e;color:white;padding-inline:16px}
 #tourSkip,#startTour{color:var(--wine)}
+/* Composer: the quote keeps clear of its × button, and the question box grows as you type. */
+#quote{margin-right:26px;max-height:92px}
+#quoteNote,#count{display:block;font-size:var(--t-caption);margin:0 0 6px}
+#count{text-align:right;margin:0}
+#count.over{color:var(--wine)}
+form textarea{max-height:38vh;overflow-y:auto}
+#model,#mode{font-size:var(--t-small);text-overflow:ellipsis}
+#model{max-width:42%;flex:0 1 auto}
+#mode{max-width:none;flex:0 1 auto}
+@media(max-width:260px){#model,#mode{font-size:var(--t-caption)}}
+#clear{min-width:24px;min-height:24px;padding:2px 7px}
+#starters{display:flex;gap:6px;margin:0 12px;flex:none;overflow:hidden}
+#draft:not([hidden])~#starters{display:none}
+#starters button{flex:none;font-size:var(--t-small);color:var(--wine);border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px}
+#draft,.waitRow{display:flex;align-items:center;gap:4px;margin:0 12px 6px;padding:3px 4px 3px 11px;border:1px solid var(--line);border-radius:11px;background:var(--card);font-size:var(--t-small);flex:none}
+#draft span,.waitRow span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--sub)}
+#draft button,.waitRow button{color:var(--wine);font-size:var(--t-small);min-height:26px;padding:3px 8px}
+#waiting{flex:none;max-height:112px;overflow:auto}
+#waiting>small{display:block;margin:2px 17px 4px;font-size:var(--t-caption)}
+.waitRow{margin-bottom:4px}
+@media(max-height:250px){#quote{max-height:40px}}
+@media(max-height:210px){#starters,#draft{display:none!important}}
+/* Answer tools stay out of the way until they are wanted. Notices and versions always show. */
+.tools{align-items:center;gap:4px;flex-wrap:wrap}
+.tools button{min-height:26px;padding:4px 8px}
+.tools .cutoff{display:inline;color:var(--wine);padding:0 4px;font-size:var(--t-small)}
+.versions{display:inline-flex;align-items:center;font-size:var(--t-small);color:var(--sub);font-variant-numeric:tabular-nums}
+.versions button{min-width:26px;font-size:15px;line-height:1}
+.branchRow button{min-height:28px;padding:5px 6px}
+@media(hover:hover){
+ article .tools>button:not(.keep):not(.done),article .branchAlt{opacity:0;transition:opacity var(--d-fast) var(--e-out)}
+ article:hover .tools>button,article:focus-within .tools>button,article:hover .branchAlt,article:focus-within .branchAlt,#sizeAnswer .tools>button,#sizeAnswer .branchAlt{opacity:1}
+ article:hover .tools>button:disabled,article:focus-within .tools>button:disabled{opacity:.45}
+}
+/* Tables scroll sideways inside a narrow note. Formulas are MathML from KaTeX. */
+.md .tableWrap{overflow-x:auto;margin:8px 0;border:1px solid var(--line);border-radius:9px}
+.md table{border-collapse:collapse;font-size:var(--t-control);line-height:var(--lh-snug);min-width:100%}
+.md th,.md td{padding:6px 10px;border-top:1px solid var(--line);text-align:start;vertical-align:top;overflow-wrap:normal;min-width:64px}
+.md th{border-top:none;font-weight:var(--w-bold);background:var(--line)}
+.md td+td,.md th+th{border-inline-start:1px solid var(--line)}
+.md .math.display{display:block;overflow-x:auto;overflow-y:hidden;margin:10px 0;padding:2px 0;text-align:center}
+.md math{font-size:1.08em}
+.md [dir=rtl],.md[dir=rtl]{text-align:start}
+.md ul,.md ol{padding:0;padding-inline-start:22px}
+.md li>ul,.md li>ol{margin:2px 0;white-space:normal}
+.md li>pre,.md li>.tableWrap{white-space:normal}
+blockquote{padding-left:0;border-left:none;padding-inline-start:10px;border-inline-start:2px solid var(--wine)}
+/* Canvas overview and larger controls. */
+#map{position:absolute;left:12px;bottom:12px;width:132px;height:92px;overflow:hidden;pointer-events:auto;cursor:pointer;z-index:2;background:var(--bg);border:1px solid var(--line);border-radius:10px;touch-action:none}
+#map .note{fill:color-mix(in srgb,var(--sub) 45%,transparent)}
+#map .here{fill:var(--wine)}
+#map .view{fill:color-mix(in srgb,var(--wine) 12%,transparent);stroke:var(--wine);stroke-width:1.5px;vector-effect:non-scaling-stroke}
+aside button{min-width:28px;min-height:28px}
+#lookup #resultCount{display:block;padding:4px 10px 2px;font-size:var(--t-caption)}
+#lookup #resultCount:empty{display:none}
+#results .moreResults{text-align:center;color:var(--wine)}
+#onboardActions{flex-wrap:wrap}
+#onboarding #onboardActions{justify-content:flex-start}
+#onboarding #onboardNext{background:#85243e;color:white}
 </style>
 <header><button id="historyBtn" title="History" aria-label="History"><b>Margin</b></button>
 <button id="searchBtn" class="push" title="Search notes (⌘K)" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
 <button id="fresh" title="New comment (⌘N)">＋</button>
 <button id="collapse" title="Collapse this note" aria-label="Collapse this note"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
 <button id="more" aria-label="Options">•••</button><button id="hide" aria-label="Hide">×</button></header>
-<dialog id="lookup" aria-label="Search notes"><div class="row"><input type="search" id="query" placeholder="Search all notes…" aria-label="Search all notes"><button id="closeSearch" aria-label="Close search">×</button></div><div id="results"></div></dialog>
+<dialog id="lookup" aria-label="Search notes"><div class="row"><input type="search" id="query" placeholder="Search all notes…" aria-label="Search all notes"><button id="closeSearch" aria-label="Close search">×</button></div><small id="resultCount" role="status"></small><div id="results"></div></dialog>
 <button id="homeSearch">Search notes <small class="push">⌘K</small></button>
 <input type="search" id="historyFilter" placeholder="Search notes…" aria-label="Search notes" hidden>
 <div class="row" id="branchNav" hidden><button id="canvasBtn">‹ Canvas</button><button class="push" id="back" aria-label="Parent note">‹</button><button id="forward" aria-label="Next branch">›</button></div>
@@ -298,6 +357,9 @@ body.sizing #sizePicker{background:transparent;backdrop-filter:none;box-shadow:n
 <div class="row grp"><h3>Branches</h3></div>
 <div class="row"><label for="branchSurface">Branch layout</label><select id="branchSurface"><option value="canvas">Canvas window</option><option value="screen">Screen floaters</option></select></div>
 <small>Open branches inside an expandable canvas window or as linked floating notes on screen. Option-click Branch (or use the secondary action) to switch once.</small>
+<div class="row grp"><h3>Answers</h3></div>
+<div class="row"><label for="answerLength">Answer length</label><select id="answerLength"><option value="short">Short</option><option value="normal" selected>Normal</option><option value="detailed">Detailed</option></select></div>
+<small>About 60, 120 or 350 words. Applies to new answers in every note.</small>
 <div class="row grp"><h3>Setup</h3></div>
 <div class="row"><button id="openOnboarding">Open setup guide</button><button id="replayTour">Take a quick tour</button></div>
 </section>
@@ -326,7 +388,7 @@ body.sizing #sizePicker{background:transparent;backdrop-filter:none;box-shadow:n
 </div></details></section>
 <section data-pane="capture" aria-labelledby="pref-toggle-capture">
 <div class="row grp"><h3>Selection bubble</h3></div>
-<label class="row"><span>Show selection bubble</span><input id="showBubble" type="checkbox"></label><small>Pop up the Ask Margin bubble after highlighting text. You can also toggle it in the menu bar or right-click the bubble.</small><label class="row"><span>Bubble includes window context</span><input id="bubbleWindow" type="checkbox"></label><small>Start notes opened from the selection bubble with window context. Otherwise they start with selection only.</small>
+<label class="row"><span>Show selection bubble</span><input id="showBubble" type="checkbox"></label><small>Pop up the Ask Margin bubble after highlighting text. You can also toggle it in the menu bar or right-click the bubble.</small><label class="row"><span>Bubble includes window context</span><input id="bubbleWindow" type="checkbox"></label><small>Start notes opened from the selection bubble with window context. Otherwise they see only the highlighted text.</small><small id="keyboardTip"></small>
 <div class="row grp"><h3>Permissions</h3></div>
 <div class="row"><span id="accessPane">Accessibility</span><button id="axStatus">Check</button></div>
 <div class="row"><span>Screen recording</span><button id="screenStatus">Check</button></div>
@@ -340,7 +402,7 @@ body.sizing #sizePicker{background:transparent;backdrop-filter:none;box-shadow:n
 <small id="dreamStatus" role="status"></small>
 <div class="row"><button id="dreamNow" type="button">Dream now</button><button id="saveProfile" type="button">Save</button><button id="resetProfile" type="button">Reset</button></div></section>
 <section data-pane="shortcuts" aria-labelledby="pref-toggle-shortcuts">
-<div class="row grp"><small style="margin:0">Click a shortcut and press a modifier with a letter or number. Only the first shortcut works outside Margin.</small><button id="resetKeys">Reset</button></div>
+<div class="row grp"><small style="margin:0">Click a shortcut and press ⌘, ⌥ or ⌃ with a letter or number. Only the first shortcut works outside Margin.</small><button id="resetKeys">Reset</button></div>
 <div id="keys"></div></section>
 <section class="about" data-pane="about" aria-labelledby="pref-toggle-about">
 <b>Margin</b><p>Margin Anywhere</p><small id="version"></small><small id="copyright"></small></section>
@@ -358,7 +420,7 @@ body.sizing #sizePicker{background:transparent;backdrop-filter:none;box-shadow:n
 <div id="onboardSize" hidden>
 <div class="row"><small id="onboardSizeNote"></small><button id="onboardChooseSize" type="button">Choose window size…</button></div>
 </div>
-<div class="row"><button id="onboardAction" hidden></button></div>
+<div class="row" id="onboardActions"><button id="onboardAction" hidden></button><button id="onboardOllama" hidden>Get Ollama</button><button id="onboardTest" hidden>Ask a test question</button><button id="onboardKey" hidden>Add an API key</button></div>
 <div class="row"><button id="onboardBack">Back</button><button id="startTour" hidden>Take a quick tour</button><button id="onboardNext">Continue</button></div>
 </dialog>
 
@@ -368,11 +430,15 @@ body.sizing #sizePicker{background:transparent;backdrop-filter:none;box-shadow:n
 <div id="pending" role="status" hidden></div>
 <aside hidden><select id="jump" aria-label="Focus a note"></select><button id="focusBtn" title="Leave canvas">Single note</button><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">＋</button></aside>
 <div id="notice" role="status"></div>
+<div id="waiting" role="group" aria-label="Waiting questions" hidden></div>
+<div id="draft" hidden><span id="draftText"></span><button id="draftUse" type="button">Restore</button><button id="draftDrop" type="button" aria-label="Discard unsent question">×</button></div>
+<div id="starters" role="group" aria-label="Quick questions" hidden></div>
 <form>
 <div class="row" id="reference"><small id="target"></small><button type="button" class="push" id="clear">×</button></div>
-<blockquote id="quote" hidden></blockquote>
-<textarea rows="2" placeholder="Ask Margin…" aria-label="Question" maxlength="2200"></textarea>
-<div class="row"><select id="model" aria-label="Answer model" title="Answer model"><option value="" title="Apple Intelligence">Apple</option></select><select id="mode" aria-label="Screen context"><option value="selection">Selection only</option><option value="window">Window text</option><option value="screen">Screen text</option><option value="pickWindow">Choose window…</option><option value="pickScreen">Choose display…</option></select><small id="hint"></small><button id="send" aria-label="Ask" class="push">↑</button></div>
+<blockquote id="quote" hidden></blockquote><small id="quoteNote" role="status" hidden></small>
+<textarea rows="2" placeholder="Ask Margin…" aria-label="Question"></textarea>
+<small id="count" role="status" hidden></small>
+<div class="row"><select id="model" aria-label="Answer model" title="Answer model"><option value="" title="Apple Intelligence">Apple</option></select><select id="mode" aria-label="Screen context" title="What Margin can see when it answers"><option value="selection">Sees: highlight</option><option value="window">Sees: this window</option><option value="screen">Sees: whole screen</option><option value="pickWindow">Choose a window…</option><option value="pickScreen">Choose a display…</option></select><small id="hint"></small><button id="send" aria-label="Ask" class="push">↑</button></div>
 </form>
 <dialog id="sizePicker" aria-label="Choose window size"><div class="sizePickerInner">
 <div class="sizeSegments" role="group" aria-label="Window state"><button type="button" id="sizeEmpty" aria-pressed="true">Empty</button><button type="button" id="sizeResponse" aria-pressed="false">With response</button></div>
@@ -380,7 +446,7 @@ body.sizing #sizePicker{background:transparent;backdrop-filter:none;box-shadow:n
 <article id="sizeAnswer" inert hidden><h2>Why does ice float?</h2><div id="sizeAnswerBody"></div><div id="sizeAnswerTools"></div>
 <div class="branchRow"><button id="sampleBranch"></button><button id="sampleFloat" class="branchAlt"></button></div></article>
 <form inert><textarea rows="2" placeholder="Ask Margin…"></textarea>
-<div class="row"><select><option>Apple</option></select><select><option>Selection only</option></select><button class="push">↑</button></div></form>
+<div class="row"><select><option>Apple</option></select><select><option>Sees: highlight</option></select><button class="push">↑</button></div></form>
 </div>
 <div class="sizePickerTop"><small>Drag an edge to resize</small><output id="sizeReadout"></output></div>
 <div class="sizePickerControls"><button id="sizeReset">Reset to default</button><button id="sizeCancel">Cancel</button><button id="sizeDone">Done</button></div>
@@ -413,13 +479,17 @@ const main=$('main'), input=$('form textarea'), form=$('form'), menu=$('nav')
 let notes=[], current, parentNote, source={}, quote='', busy=false, historyOpen=false, initialized=false
 let streamID='', streamText='', streamStage='', streamStopped=false
 function streamUpdate(id,text){if(id!==streamID||streamStopped)return;arm();const first=!streamText;streamText=text;drawPending();if(first)sizePanel()}
+// The model is loading or reasoning. Nothing to show yet, but it has not stalled.
+function streamActivity(id){if(id===streamID&&!streamStopped)arm(streamText?STALL_MS:FIRST_MS)}
 function drawPending(){
   const job=queue[0]||retrying
   if(!busy||!job)return
   const stop=el('button','Stop');stop.type='button';stop.onclick=()=>{logSignal({kind:'stop',length:streamText.length<200?'early':streamText.length<700?'mid':'late',styles:stylesOf(streamText)});streamStopped=true;streamStage='Stopping…';drawPending();call('stop',streamID)}
-  pending.replaceChildren(el('strong',job.question),el('small',streamStopped?'Stopping…':streamText?'Answering…':streamStage),...(streamText?[md(streamText)]:[]),stop)
+  const words=spoken(streamText)
+  pending.replaceChildren(el('strong',job.question),el('small',streamStopped?'Stopping…':words?'Answering…':streamStage),...(words?[md(words)]:[]),stop)
+  drawWaiting()
 }
-input.oninput=occupancy
+input.oninput=()=>{grow();occupancy();starters.hidden=true}
 const pick=$('#pick')
 let lastX=0,lastY=0,vx=1,vy=0
 function travel(e){
@@ -448,6 +518,11 @@ function describe(e){
   const raw=e?.message||String(e), m=raw.match(/^([a-z]+)\|([\s\S]*)$/)
   return m?{kind:m[1],text:m[2]}:{kind:'other',text:raw}
 }
+// Models on this Mac come first. Text never moves to a cloud model without a yes.
+function nextModel(){
+  const other=[...model.options].filter(o=>o.value!==model.value&&!(o.value===''&&modelInfo?.apple===false))
+  return other.find(o=>!o.value.startsWith('cloud:'))||other[0]
+}
 function failure(e,retry){
   const {kind,text}=describe(e)
   if(kind==='stopped')return
@@ -455,26 +530,38 @@ function failure(e,retry){
   const again=el('button','Retry'), swap=el('button','Switch model')
   again.type=swap.type='button'
   again.onclick=()=>{box.textContent='';retry()}
+  const label=option=>option.value?option.text:'Apple Intelligence'
+  const go=option=>{model.value=option.value;model.onchange?.();box.textContent='';retry(option.value)}
+  const first=nextModel()
+  if(first)swap.textContent='Switch to '+label(first)
   swap.onclick=async()=>{
     await models()
-    if(model.options.length<2){
+    const option=nextModel()
+    if(!option){
       message.textContent=text+' No other model is available. '+(kind==='apple'?'Start Ollama to use a local model.':'Turn on Apple Intelligence or start Ollama.')
       return
     }
-    model.selectedIndex=(model.selectedIndex+1)%model.options.length
-    box.textContent=''
-    retry(model.value)
+    if(!option.value.startsWith('cloud:')||model.value.startsWith('cloud:'))return go(option)
+    message.textContent=label(option)+' is a cloud model. Your question, the passage and any attached screen text will leave this Mac. Send them?'
+    const yes=el('button','Send to '+label(option)), no=el('button','Cancel')
+    yes.type=no.type='button'
+    yes.onclick=()=>go(option)
+    no.onclick=()=>failure(e,retry)
+    row.replaceChildren(yes,no)
+    sizePanel()
   }
   row.append(again);if(kind!=='other')row.append(swap)
   box.replaceChildren(message,row)
   box.dataset.kind=kind
   sizePanel()
 }
-// A model that stops streaming for this long is treated as timed out.
-let STALL_MS=90000, watchdog, timedOut=false
-function arm(){
-  clearTimeout(watchdog)
-  watchdog=setTimeout(()=>{timedOut=streamStopped=true;streamStage='Timed out';drawPending();call('stop',streamID)},STALL_MS)
+// A model that stops streaming for this long is treated as timed out. The first words get
+// longer: a large local model has to load, and some models reason before they write.
+let STALL_MS=90000, FIRST_MS=300000, watchdog, slowNote, timedOut=false
+function arm(ms=STALL_MS){
+  clearTimeout(watchdog);clearTimeout(slowNote)
+  if(!streamText)slowNote=setTimeout(()=>{if(busy&&!streamText&&!streamStopped){streamStage='Still working. Large models can take a few minutes to start…';drawPending()}},20000)
+  watchdog=setTimeout(()=>{timedOut=streamStopped=true;streamStage='Timed out';drawPending();call('stop',streamID)},ms)
 }
 const timeoutError=()=>new Error('timeout|The model took too long to answer. Retry, or switch to another model.')
 const mode=$('#mode')
@@ -515,6 +602,7 @@ async function summon(context){
   if(context.paste==='yes'&&!quote)error(source.access==='no'
     ? 'Accessibility is off. Use Set up automatic import or select text and use Services → Ask Margin.'
     : 'No selection returned. Copy the text, then choose ••• → Attach copied text.')
+  if(fresh.notice){error(fresh.notice);call('noticeSeen')}
 }
 mode.onchange=async()=>{
   const next=mode.value
@@ -530,7 +618,7 @@ mode.onchange=async()=>{
       transcript=result
       const label=next==='pickWindow'?'Window':'Display'
       $('#snapshot')?.remove()
-      const option=new Option('✓ '+label,'snapshot')
+      const option=new Option('Sees: '+label,'snapshot')
       option.dataset.source=label
       option.id='snapshot'
       option.disabled=true
@@ -554,7 +642,24 @@ mode.onchange=async()=>{
   finally{changingMode=false;mode.disabled=false}
 }
 $('#bubble').onclick=()=>{bubble=!bubble;$('#showBubble').checked=bubble;call('bubble',bubble?'on':'off');bubbleLabel();render()}
-$('#hide').onclick=()=>historyOpen?openHistory():call(busy?'minimize':'hide')
+$('#hide').onclick=()=>{
+  if(historyOpen)return openHistory()
+  if(busy){tuckedAway=true;return call('minimize')}
+  keepDraft()
+  input.value='';held.length=0
+  grow();drawWaiting()
+  call('hide')
+}
+// Escape, when the page itself did not use it.
+function closeNote(){
+  const dialog=[...document.querySelectorAll('dialog[open]')].at(-1)
+  if(dialog)dialog.close()
+  else $('#hide').click()
+}
+// A hidden note closes when its answer ends. If that answer failed, keep the question.
+let tuckedAway=false
+window.addEventListener('focus',()=>tuckedAway=false)
+function settle(){if(tuckedAway)keepDraft();call('settled')}
 function clearSnapshot(){
   if(scope!=='snapshot')return
   $('#snapshot')?.remove()
@@ -586,15 +691,86 @@ function composer(){
   if(busy)input.placeholder='Ask a follow-up…'
   $('#enable').hidden=source.access!=='no'||!!quote||busy||!!current
   occupancy()
+  quoteNote()
+  drawWaiting()
+  starters.hidden=!!current||busy||!!parentNote||!!source.parentQuestion||!!input.value||historyOpen
+  offerDraft()
+  grow()
   input.focus()
 }
-function buildChain(item){
-  const parts=[]
+// Say so when a long highlight will not all be used.
+function quoteNote(){
+  const note=$('#quoteNote'), room=Math.max(1000,limits().total-600), used=take(quote,room).length
+  note.hidden=busy||!quote||(used>=quote.length&&quote.length<EXCERPT)
+  note.textContent=used<quote.length?'Only the first '+used.toLocaleString()+' of '+quote.length.toLocaleString()+' characters fit this model.'
+    :'Long highlight. Margin kept the first '+EXCERPT.toLocaleString()+' characters.'
+}
+model.onchange=()=>{quoteNote();tooLong()}
+const starters=$('#starters')
+for(const [label,ask,lead] of [['Explain simply','Explain this simply.','Explain simply: '],['Example','Give a concrete example of this.','Give an example of '],['Quiz me','Quiz me on this. Ask one question at a time and wait for my answer.','Quiz me on ']]){
+  const chip=el('button',label);chip.type='button'
+  // With something attached, one tap asks. Otherwise it starts the sentence.
+  chip.onclick=()=>{
+    if(quote||scope!=='selection'){input.value=ask;form.requestSubmit()}
+    else{input.value=lead;input.focus();input.setSelectionRange(lead.length,lead.length);grow();occupancy();starters.hidden=true}
+  }
+  starters.append(chip)
+}
+// How much text a model can take, in characters of English. Apple Intelligence and most
+// local models have small windows. Chinese, Japanese and Korean use about three times as
+// much of a window per character, so their text is given a smaller share.
+const LIMITS={device:{total:7800,prior:2600,question:6000},cloud:{total:60000,prior:24000,question:30000}}
+const EXCERPT=12000
+const limits=(choice=model.value)=>choice?.startsWith('cloud:')?LIMITS.cloud:LIMITS.device
+const CJK=/[\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]/g
+const size=text=>text.length+2*(text.match(CJK)?.length||0)
+const take=(text,limit)=>size(text)<=limit?text:text.slice(0,Math.max(0,Math.floor(limit*text.length/size(text))))
+const takeEnd=(text,limit)=>{
+  if(size(text)<=limit)return text
+  const keep=Math.max(0,Math.floor(limit*text.length/size(text)))
+  return keep?text.slice(-keep):''
+}
+const TRIMMED='\n[… earlier notes shortened …]\n'
+// The passage and first question always survive. When a thread is too long, the middle goes.
+function shorten(text,anchor,limit){
+  if(size(text)<=limit)return text
+  const head=take(anchor,Math.floor(limit*.55))
+  return head+TRIMMED+takeEnd(text,limit-size(head)-TRIMMED.length)
+}
+function buildChain(item,limit=limits().prior,skip){
+  const parts=[], path=[]
   for(let n=item;n;n=current?.items.find(x=>x.id===n.parent)){
-    parts.unshift([n.quote,n.question,n.answer,...(n.replies||[]).flatMap(t=>[t.question,t.answer])].filter(Boolean).join('\n'))
+    path.unshift(n)
+    const turns=n.replies||[], stop=skip?turns.indexOf(skip):-1
+    parts.unshift([n.quote,n.question,spoken(n.answer),...(stop<0?turns:turns.slice(0,stop)).flatMap(t=>[t.quote,t.question,spoken(t.answer)])].filter(Boolean).join('\n'))
   }
   if(source.parentChain)parts.unshift(source.parentChain)
-  return parts.join('\n').slice(-2600)
+  const first=path[0], last=path.at(-1)
+  const anchor=[source.parentChain&&take(source.parentChain,limit*.25),first?.quote&&take(first.quote,limit*.3),first?.question&&take(first.question,limit*.15),
+    last!==first&&last?.quote&&take(last.quote,limit*.15)].filter(Boolean).join('\n')
+  return shorten(parts.join('\n'),anchor,limit)
+}
+// Find the passage in recognised screen text, whatever its line breaks and spacing.
+function locate(text,passage){
+  const letters=passage.replace(/\s+/g,'').slice(0,40)
+  if(!letters)return 0
+  const at=text.indexOf(passage.slice(0,40))
+  if(at>=0)return at
+  const escaped=[...letters].map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))
+  const found=text.search(new RegExp(escaped.join('[\\s-]*'),'i'))
+  return Math.max(0,found)
+}
+function composePrompt({screen='',prior='',quoted='',question,choice}){
+  const {total}=limits(choice)
+  const passage=take(quoted,Math.max(1000,total-size(question)-size(prior)-(screen?600:0)))
+  const room=Math.max(600,total-size(question)-size(passage)-size(prior))
+  let page=screen
+  if(size(screen)>room){
+    const keep=Math.floor(room*screen.length/size(screen))
+    const start=Math.max(0,Math.min(screen.length-keep,locate(screen,quoted)-Math.floor(keep/3)))
+    page=screen.slice(start,start+keep)
+  }
+  return 'Screen reference:\n'+page+'\nPrevious notes:\n'+prior+'\nQuoted passage:\n'+passage+'\nFinal question: '+question
 }
 async function branchOnScreen(item,selection){
   if(busy)return
@@ -635,33 +811,108 @@ function iconLabel(button,name,text){
 }
 // Markdown to DOM. Every node is built with createElement and text nodes, so model
 // output can never inject HTML. Links open in the default browser through Swift.
+// Formulas are drawn by KaTeX as MathML (see vendor/README.md); without it they stay readable as code.
+function math(tex,display){
+  tex=tex.trim()
+  if(window.katex)try{
+    const box=el('span','','math'+(display?' display':''))
+    window.katex.render(tex,box,{displayMode:display,output:'mathml',throwOnError:true,trust:false,maxExpand:200,maxSize:20})
+    box.title=tex
+    return box
+  }catch{}
+  const code=el('code',tex,'tex')
+  return code
+}
+const RTL=/[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/
+const firstLetter=text=>text.match(/[A-Za-z\u00c0-\u024f\u0370-\u08ff\u3040-\u9fff\ufb1d-\ufdff\ufe70-\ufefc]/)?.[0]||''
+// Split a table row on pipes that are not escaped or inside code or a formula.
+function cells(line){
+  const out=[];let cell='',code=false,tex=false
+  const row=line.trim().replace(/^\|/,'').replace(/(?<!\\)\|\s*$/,'')
+  for(let i=0;i<row.length;i++){
+    const c=row[i]
+    if(c==='\\'&&row[i+1]==='|'){cell+=tex?'\\|':'|';i++;continue}
+    if(c==='`')code=!code
+    if(c==='$'&&!code)tex=tex?false:row.slice(i+1).split('|')[0].includes('$')
+    if(c==='|'&&!code&&!tex){out.push(cell.trim());cell=''}else cell+=c
+  }
+  out.push(cell.trim())
+  return out
+}
+const RULE=/^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/
+function table(head,rule,rows){
+  const align=cells(rule).map(c=>/^:.*:$/.test(c)?'center':/:$/.test(c)?'right':'')
+  const node=document.createElement('table'), wrap=el('div','','tableWrap')
+  const add=(parent,tag,values)=>{
+    const tr=document.createElement('tr')
+    align.forEach((a,i)=>{const td=document.createElement(tag);td.dir='auto';if(a)td.style.textAlign=a;inline(td,values[i]||'');tr.append(td)})
+    parent.append(tr)
+  }
+  const thead=document.createElement('thead'), tbody=document.createElement('tbody')
+  add(thead,'th',cells(head))
+  for(const row of rows)add(tbody,'td',cells(row))
+  node.append(thead,tbody);wrap.append(node)
+  return wrap
+}
 function md(text=''){
   const root=el('div','','md'), lines=String(text).replace(/\r/g,'').split('\n')
-  let para=null, list=null, i=0
+  if(RTL.test(firstLetter(String(text))))root.dir='rtl'
+  const block=tag=>{const n=document.createElement(tag);n.dir='auto';return n}
+  const depth=line=>line.match(/^\s*/)[0].replace(/\t/g,'    ').length
+  // Open lists, outermost first. A deeper bullet nests inside the last item above it.
+  let para=null, lists=[], i=0
+  const inItem=line=>lists.length&&depth(line)>lists[0].indent+1
+  const home=line=>inItem(line)?lists.at(-1).node.lastChild:(lists=[],root)
   while(i<lines.length){
     const line=lines[i]
     const fence=line.match(/^\s*(`{3,}|~{3,})\s*([\w+#.-]*)/)
     if(fence){
-      para=list=null
-      const code=[]
+      para=null
+      const code=[], pad=depth(line)
       const close=new RegExp('^'+fence[1][0]+'{'+fence[1].length+',}$')
-      for(i++;i<lines.length&&!close.test(lines[i].trim());i++)code.push(lines[i])
+      for(i++;i<lines.length&&!close.test(lines[i].trim());i++)code.push(lines[i].replace(new RegExp('^ {0,'+pad+'}'),''))
       i++
       const pre=document.createElement('pre'), c=document.createElement('code')
+      pre.dir='ltr'
       c.textContent=code.join('\n')
       if(fence[2])pre.dataset.lang=fence[2]
-      pre.append(c);root.append(pre);continue
+      pre.append(c);home(line).append(pre);continue
     }
-    if(!line.trim()){para=list=null;i++;continue}
+    const open=line.match(/^\s*(\$\$|\\\[)(.*)$/)
+    if(open){
+      const end=open[1]==='$$'?'$$':'\\]', body=[]
+      let rest=open[2], j=i, found=false
+      for(;;){
+        const at=rest.indexOf(end)
+        if(at>=0){body.push(rest.slice(0,at));found=!rest.slice(at+2).trim();break}
+        body.push(rest)
+        if(++j>=lines.length||!lines[j].trim())break
+        rest=lines[j]
+      }
+      if(found&&body.join('').trim()){para=null;home(line).append(math(body.join('\n'),true));i=j+1;continue}
+    }
+    if(!line.trim()){
+      para=null
+      // A blank line between items keeps the list open.
+      const next=lines.slice(i+1).find(l=>l.trim())
+      if(!next||!(/^\s*([-*+•]|\d{1,3}[.)])\s+/.test(next)||inItem(next)))lists=[]
+      i++;continue
+    }
     const heading=line.match(/^(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/)
     if(heading){
-      para=list=null
-      const h=document.createElement('h'+Math.min(6,heading[1].length+2))
+      para=null;lists=[]
+      const h=block('h'+Math.min(6,heading[1].length+2))
       inline(h,heading[2]);root.append(h);i++;continue
     }
-    if(/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)){para=list=null;root.append(document.createElement('hr'));i++;continue}
+    if(/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)){para=null;lists=[];root.append(document.createElement('hr'));i++;continue}
+    if(line.includes('|')&&RULE.test(lines[i+1]||'')&&lines[i+1].includes('-')&&cells(line).length===cells(lines[i+1]).length&&(cells(line).length>1||/^\s*\|/.test(line))){
+      para=null
+      const rows=[], rule=lines[i+1], where=home(line)
+      for(i+=2;i<lines.length&&lines[i].trim()&&lines[i].includes('|');i++)rows.push(lines[i])
+      where.append(table(line,rule,rows));continue
+    }
     if(/^\s*>/.test(line)){
-      para=list=null
+      para=null;lists=[]
       const inner=[]
       for(;i<lines.length&&/^\s*>/.test(lines[i]);i++)inner.push(lines[i].replace(/^\s*>\s?/,''))
       const q=document.createElement('blockquote');q.append(md(inner.join('\n')));root.append(q);continue
@@ -669,36 +920,56 @@ function md(text=''){
     const bullet=line.match(/^\s*([-*+•]|\d{1,3}[.)])\s+(.*)$/)
     if(bullet){
       para=null
-      const ordered=/\d/.test(bullet[1])
-      if(!list||list.ordered!==ordered){
-        list=document.createElement(ordered?'ol':'ul');list.ordered=ordered
-        if(ordered&&parseInt(bullet[1])>1)list.start=parseInt(bullet[1])
-        root.append(list)
+      const ordered=/\d/.test(bullet[1]), indent=depth(line)
+      while(lists.length>1&&indent<lists.at(-1).indent)lists.pop()
+      let top=lists.at(-1)
+      if(top&&indent>top.indent+1&&top.node.lastChild){top=null}
+      else if(top&&top.ordered!==ordered){lists.pop();top=null}
+      if(!top){
+        const node=document.createElement(ordered?'ol':'ul')
+        if(ordered&&parseInt(bullet[1])>1)node.start=parseInt(bullet[1])
+        ;(lists.at(-1)?.node.lastChild||root).append(node)
+        lists.push(top={node,ordered,indent})
       }
-      const li=document.createElement('li');inline(li,bullet[2]);list.append(li);i++;continue
+      const li=block('li');inline(li,bullet[2]);top.node.append(li);i++;continue
     }
-    if(list&&/^\s{2,}\S/.test(line)){list.lastChild.append('\n');inline(list.lastChild,line.trim());i++;continue}
-    list=null
+    if(lists.length&&/^\s{2,}\S/.test(line)){
+      const li=lists.at(-1).node.lastChild
+      if(li.lastChild?.nodeType===1&&/^(UL|OL|PRE|DIV)$/.test(li.lastChild.tagName)){const p=block('p');inline(p,line.trim());li.append(p)}
+      else{li.append('\n');inline(li,line.trim())}
+      i++;continue
+    }
+    lists=[]
     if(para)para.append('\n')
-    else{para=document.createElement('p');root.append(para)}
+    else{para=block('p');root.append(para)}
     inline(para,line);i++
   }
   return root
 }
-const INLINE=/(`+)([\s\S]+?)\1|\*\*(?=\S)([\s\S]+?)\*\*|__(?=\S)([\s\S]+?)__|\*(?=[^\s*])([^*]+?)\*|(?<!\w)_(?=[^\s_])([^_]+?)_(?!\w)|\[([^\]]+)\]\(\s*<?((?:[^()\s<>]|\([^()\s]*\))+)>?(?:\s+"[^"]*")?\s*\)|(https?:\/\/[^\s<>()]*[^\s<>().,;:!?'"])/g
+// In order: code, formulas (\(…\), $$…$$, $…$), bold, __bold words__, italics, links, bare URLs.
+// Stars between letters or numbers (2*3*4) and names such as __init__ are left alone, and so are prices.
+const INLINE=/(`+)([\s\S]+?)\1|\\\((.+?)\\\)|\$\$([^$]+?)\$\$|(?<![\\$\w])\$(?=[^\s$])((?:\\.|[^$\\\n])*?(?:\\.|[^\s$\\]))\$(?![\d$])|(?<![\w*])\*\*(?=\S)([\s\S]+?)\*\*|(?<!\w)__(?=\S)([^_]*[^\w][\s\S]*?)__(?!\w)|(?<![\w*)\]])\*(?=[^\s*])([^*\n]*?[^\s*])\*(?![\w*(])|(?<!\w)_(?=[^\s_])([^_]+?)_(?!\w)|\[([^\]]+)\]\(\s*<?((?:[^()\s<>]|\([^()\s]*\))+)>?(?:\s+"[^"]*")?\s*\)|(https?:\/\/[^\s<>()]*[^\s<>().,;:!?'"])/g
 function inline(node,text){
   let last=0,m
   const re=new RegExp(INLINE)
   while((m=re.exec(text))){
     if(m.index>last)node.append(text.slice(last,m.index))
     if(m[1]){const c=document.createElement('code');c.textContent=m[2];node.append(c)}
-    else if(m[3]||m[4]){const b=document.createElement('strong');inline(b,m[3]||m[4]);node.append(b)}
-    else if(m[5]||m[6]){const e=document.createElement('em');inline(e,m[5]||m[6]);node.append(e)}
-    else if(m[7])node.append(link(m[8],m[7]))
-    else node.append(link(m[9]))
+    else if(m[3]||m[4]||m[5])node.append(math(m[3]||m[4]||m[5],!!m[4]&&m[0]===text.trim()))
+    else if(m[6]||m[7]){const b=document.createElement('strong');inline(b,m[6]||m[7]);node.append(b)}
+    else if(m[8]||m[9]){const e=document.createElement('em');inline(e,m[8]||m[9]);node.append(e)}
+    else if(m[10])node.append(link(m[11],m[10]))
+    else node.append(link(m[12]))
     last=re.lastIndex
   }
   if(last<text.length)node.append(text.slice(last))
+}
+// Some local models write their reasoning first, inside <think> tags. It is not part of the answer.
+function spoken(text=''){
+  const value=String(text)
+  if(!/^\s*<think(ing)?>/i.test(value))return value
+  const end=value.match(/<\/think(ing)?>/i)
+  return end?value.slice(end.index+end[0].length).trimStart():''
 }
 function plain(text=''){return String(text).replace(/```[\w+#.-]*\n?/g,'').replace(/[*_`#>]+/g,'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1')}
 function link(url,label){
@@ -722,51 +993,88 @@ function answerTools(target,owner){
   const copy=el('button','Copy'), again=el('button','Retry')
   copy.type=again.type='button'
   copy.title='Copy this answer as Markdown'
-  again.title='Ask the same question again with the same context and model'
+  again.title='Ask the same question again with the same context and model. This answer is kept.'
   copy.onclick=async()=>{
-    try{await call('copy',target.answer);copy.textContent='Copied';copy.classList.add('done')}
+    try{await call('copy',spoken(target.answer));copy.textContent='Copied';copy.classList.add('done')}
     catch(e){copy.textContent='Copy failed'}
     setTimeout(()=>{copy.textContent='Copy';copy.classList.remove('done')},1400)
   }
   again.disabled=busy
   again.onclick=()=>retryAnswer(target,owner)
+  if(target.cut){
+    const more=el('button','Continue','keep')
+    more.type='button';more.disabled=busy
+    more.title='The model reached its length limit. Ask it to pick up where it stopped.'
+    more.onclick=()=>retryAnswer(target,owner,undefined,true)
+    row.append(el('small','Cut off','cutoff'),more)
+  }
+  const versions=target.versions||[]
+  if(versions.length>1){
+    const at=Math.min(target.version??versions.length-1,versions.length-1), pager=el('span','','versions keep')
+    const step=(d,label,text)=>{
+      const b=el('button',text);b.type='button';b.setAttribute('aria-label',label)
+      b.disabled=busy||at+d<0||at+d>=versions.length
+      b.onclick=()=>{showVersion(target,at+d);save();render()}
+      return b
+    }
+    pager.append(step(-1,'Previous version','‹'),el('span',(at+1)+' / '+versions.length),step(1,'Next version','›'))
+    row.append(pager)
+  }
   row.append(copy,again)
   return row
 }
-function rebuildPrompt(target,owner){
-  const byId=id=>current.items.find(x=>x.id===id)
-  let prior, quoted=''
-  if(owner){
-    const before=owner.replies.slice(0,owner.replies.indexOf(target)).flatMap(t=>[t.question,t.answer])
-    const up=owner.parent?byId(owner.parent):null
-    prior=[up?buildChain(up):source.parentChain||'',[owner.quote,owner.question,owner.answer,...before].filter(Boolean).join('\n')].filter(Boolean).join('\n').slice(-2600)
-  }else{
-    const up=target.parent?byId(target.parent):null
-    prior=up?buildChain(up):source.parentChain||''
-    quoted=target.quote||''
-  }
-  return 'Screen reference:\n\nPrevious notes:\n'+prior+'\nQuoted passage:\n'+quoted+'\nFinal question: '+target.question
+// Retry adds a version instead of replacing the answer. The last five are kept.
+function addVersion(target,answer,cut){
+  target.versions??=[{answer:target.answer,...(target.cut?{cut:true}:{})}]
+  target.versions=[...target.versions,{answer,...(cut?{cut:true}:{})}].slice(-5)
+  showVersion(target,target.versions.length-1)
 }
-async function retryAnswer(target,owner,choice){
+function showVersion(target,index){
+  const version=target.versions[index]
+  target.version=index;target.answer=version.answer
+  if(version.cut)target.cut=true;else delete target.cut
+}
+function rebuildPrompt(target,owner,choice){
+  const limit=limits(choice).prior
+  const up=target.parent&&!owner?current.items.find(x=>x.id===target.parent):null
+  const prior=owner?buildChain(owner,limit,target):up?buildChain(up,limit):take(source.parentChain||'',limit)
+  return composePrompt({prior,quoted:target.quote||'',question:target.question,choice})
+}
+// Swift answers with a string, or with {text, cut} when the model hit its length limit.
+function readReply(reply){
+  const cut=!!reply?.cut, text=spoken(typeof reply==='object'&&reply?reply.text:reply)
+  if(!String(text||'').trim())throw new Error(cut
+    ?'model|The model used its whole length limit before answering. Ask something shorter, or switch models.'
+    :'model|The model returned an empty answer.')
+  return {answer:text,cut}
+}
+async function retryAnswer(target,owner,choice,resume=false){
   if(busy||!current)return
-  const saved=retryContext.get(target)
-  const ctx={prompt:saved?.prompt||rebuildPrompt(target,owner),choice:choice??saved?.choice??model.value}
+  const saved=retryContext.get(target), picked=choice??saved?.choice??model.value
+  // A prompt built for a cloud model can be too long for one on this Mac.
+  const reuse=saved&&limits(saved.choice).total<=limits(picked).total
+  const ctx={prompt:reuse?saved.prompt:rebuildPrompt(target,owner,picked),choice:picked}
+  const prompt=resume?ctx.prompt+'\nYour answer so far was cut off. Continue exactly where it stops. Do not repeat any of it.\nAnswer so far:\n'+takeEnd(target.answer,2000):ctx.prompt
+  const before=target.answer
   busy=true;retrying=target;call('working','yes')
   streamID=crypto.randomUUID();streamText='';streamStopped=timedOut=false;streamStage='Thinking…'
   $('#notice').textContent=''
   render()
   try{
-    arm()
-    const answer=await call('ask',ctx.prompt,ctx.choice,streamID).finally(()=>clearTimeout(watchdog))
+    arm(FIRST_MS)
+    const {answer,cut}=readReply(await call('ask',prompt,ctx.choice,streamID).finally(()=>clearTimeout(watchdog)))
     if(streamStopped)throw new Error('Stopped')
-    if(!String(answer||'').trim())throw new Error('model|The model returned an empty answer.')
-    target.answer=answer
+    if(resume){
+      target.answer=before+(/\s$/.test(before)||/^[\s,.;:!?)]/.test(answer)?'':' ')+answer
+      if(cut)target.cut=true;else delete target.cut
+      if(target.versions){const v=target.versions[target.version??target.versions.length-1];v.answer=target.answer;if(cut)v.cut=true;else delete v.cut}
+    }else addVersion(target,answer,cut)
     retryContext.set(target,ctx)
     await save()
-  }catch(e){if(timedOut||!streamStopped)failure(timedOut?timeoutError():e,c=>retryAnswer(target,owner,c))}
+  }catch(e){if(timedOut||!streamStopped)failure(timedOut?timeoutError():e,c=>retryAnswer(target,owner,c,resume))}
   busy=false;retrying=null;streamID='';call('working','no')
   if(queue.length)return respond()
-  call('settled')
+  settle()
   render()
 }
 function makeCard(item){
@@ -775,17 +1083,17 @@ function makeCard(item){
   if(parentNote===item) card.classList.add('active')
   card.append(el('small',item.parent?'Note '+item.id:current?.branchOf?.question?'Branch · '+current.branchOf.question:current.app||'Margin note'))
   if(item.quote) card.append(el('blockquote',item.quote))
-  const body=md(item.answer), btn=iconLabel(el('button'),'branch','Branch')
+  const body=md(spoken(item.answer)), btn=iconLabel(el('button'),'branch','Branch')
   const useScreen=!wide&&branchSurface==='screen'
   const altMode=useScreen?'canvas':'screen'
-  const altBtn=iconLabel(el('button','','branchAlt'),useScreen?'canvas':'float',useScreen?'Canvas':'Float')
-  btn.title=useScreen?'Branch as a linked floating note · Option-click for canvas window':'Branch in canvas window · Option-click to float on screen'
+  const altBtn=iconLabel(el('button','','branchAlt'),useScreen?'canvas':'float',useScreen?'Canvas':'Pop out')
+  btn.title=useScreen?'Branch as a linked floating note · Option-click for canvas window':'Branch in canvas window · Option-click to pop out'
   altBtn.title=useScreen?'Open this branch in a canvas window':'Open this branch as a linked floating note on screen'
   let selected=''
   card.onmouseup=e=>{
     if(!e.target.closest('.md'))return
     const s=getSelection()
-    selected=card.contains(s.anchorNode)&&card.contains(s.focusNode)?s.toString().trim().slice(0,2400):''
+    selected=card.contains(s.anchorNode)&&card.contains(s.focusNode)?s.toString().trim().slice(0,EXCERPT):''
     if(selected&&!busy&&bubble){
       travel(e)
       if(e.clientY+24*vy<12||e.clientY+24*vy>innerHeight-12)vy=-vy
@@ -801,8 +1109,9 @@ function makeCard(item){
   }
   btn.onclick=ev=>branch(item,selected,ev.altKey?altMode:(useScreen?'screen':'canvas'))
   altBtn.onclick=()=>branch(item,selected,altMode)
-  card.append(el('h2',item.question),body,answerTools(item))
-  for(const turn of item.replies||[])card.append(el('h2',turn.question),md(turn.answer),answerTools(turn,item))
+  const heading=text=>{const h=el('h2',text);h.dir='auto';return h}
+  card.append(heading(item.question),body,answerTools(item))
+  for(const turn of item.replies||[])card.append(heading(turn.question),...(turn.quote?[el('blockquote',turn.quote)]:[]),md(spoken(turn.answer)),answerTools(turn,item))
   if(wide){
     const focus=el('button','Focus','focus')
     focus.onclick=()=>showNote(item)
@@ -821,6 +1130,36 @@ function paint(){
   world.style.transform='translate('+x+'px,'+y+'px) scale('+z+')'
   main.style.backgroundPosition=x+'px '+y+'px'
   main.style.backgroundSize=18*z+'px '+18*z+'px'
+  drawMap()
+}
+// An overview of the whole canvas. Click or drag in it to move.
+let map
+const extent=()=>{
+  const all=[...cards.values()]
+  const l=Math.min(...all.map(n=>n.item.x)),t=Math.min(...all.map(n=>n.item.y))
+  return {l,t,w:Math.max(...all.map(n=>n.item.x+304))-l,h:Math.max(...all.map(n=>n.item.y+n.height))-t}
+}
+function drawMap(){
+  if(!map)return
+  const {l,t,w,h}=extent(), {x,y,z}=camera, pad=60
+  const view={x:-x/z,y:-y/z,w:main.clientWidth/z,h:main.clientHeight/z}
+  const inside=view.x<=l+4&&view.y<=t+4&&view.x+view.w>=l+w-4&&view.y+view.h>=t+h-4
+  map.hidden=cards.size<4||inside||main.clientWidth<360||main.clientHeight<220
+  if(map.hidden)return
+  map.setAttribute('viewBox',`${l-pad} ${t-pad} ${w+2*pad} ${h+2*pad}`)
+  const rect=(a,b,c,d,cls)=>{const n=document.createElementNS(map.namespaceURI,'rect');n.setAttribute('x',a);n.setAttribute('y',b);n.setAttribute('width',c);n.setAttribute('height',d);n.setAttribute('class',cls);return n}
+  map.replaceChildren(...[...cards.values()].map(n=>rect(n.item.x,n.item.y,304,n.height,n.item===(parentNote||current.items.at(-1))?'here':'note')),rect(view.x,view.y,view.w,view.h,'view'))
+}
+function makeMap(){
+  map=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  map.id='map';map.setAttribute('role','img');map.setAttribute('aria-label','Canvas overview')
+  const go=e=>{
+    const at=new DOMPoint(e.clientX,e.clientY).matrixTransform(map.getScreenCTM().inverse())
+    camera.x=main.clientWidth/2-at.x*camera.z;camera.y=main.clientHeight/2-at.y*camera.z;paint()
+  }
+  map.onpointerdown=e=>{e.stopPropagation();e.preventDefault();map.setPointerCapture(e.pointerId);go(e)}
+  map.onpointermove=e=>{if(map.hasPointerCapture(e.pointerId)){e.stopPropagation();go(e)}}
+  main.append(map)
 }
 function zoom(factor,x=main.clientWidth/2,y=main.clientHeight/2){
   const z=Math.max(.05,Math.min(2.5,camera.z*factor))
@@ -828,9 +1167,7 @@ function zoom(factor,x=main.clientWidth/2,y=main.clientHeight/2){
   paint()
 }
 function fit(){
-  const all=[...cards.values()]
-  const l=Math.min(...all.map(n=>n.item.x)), t=Math.min(...all.map(n=>n.item.y))
-  const w=Math.max(...all.map(n=>n.item.x+304))-l,h=Math.max(...all.map(n=>n.item.y+n.card.offsetHeight))-t
+  const {l,t,w,h}=extent()
   const z=Math.max(.05,Math.min(1,(main.clientWidth-42)/w,(main.clientHeight-74)/h))
   camera={x:(main.clientWidth-w*z)/2-l*z,y:(main.clientHeight-h*z)/2-t*z+12,z}
   paint()
@@ -860,7 +1197,7 @@ function board(){
           item.y=n.item.y+n.card.offsetHeight+24
       }
     }
-    cards.set(item.id,{item,card})
+    cards.set(item.id,{item,card,height:card.offsetHeight})
     position({card,item})
     if(a){
       const path=document.createElementNS(svg.namespaceURI,'path')
@@ -869,6 +1206,7 @@ function board(){
     }
   }
   edges.forEach(wire)
+  makeMap()
   frameBoard()
 }
 function frameBoard(){
@@ -922,6 +1260,7 @@ function render(){
   pending.hidden=!busy
   if(busy)drawPending()
   main.replaceChildren()
+  map=null
   wide=!historyOpen&&!focusedNote&&!!(parentNote||current?.items.length>1)
   displayHint()
   updateBranchNav()
@@ -955,24 +1294,131 @@ function render(){
   }
 }
 let writes=Promise.resolve()
-function save(){
-  const note=current, snapshot=JSON.stringify(note)
+const sameTurn=(a,b)=>a.question===b.question&&(a.quote||'')===(b.quote||'')&&(a.answer===b.answer||(a.versions||[]).some(v=>v.answer===b.answer)||(b.versions||[]).some(v=>v.answer===a.answer))
+// The same note can be open in two windows. Keep everything both of them added.
+// Notes already in this window keep their identity, since the page points at them.
+function mergeNote(mine,saved){
+  const renamed=new Map()
+  let next=Math.max(0,...saved.items.map(i=>i.id),...mine.items.map(i=>i.id))
+  const taken=new Set(saved.items.map(i=>i.id)), merged=[], used=new Set()
+  for(const item of saved.items){
+    const local=mine.items.find(i=>!used.has(i)&&i.id===item.id&&i.question===item.question&&(i.quote||'')===(item.quote||''))
+    if(!local){merged.push(item);continue}
+    used.add(local)
+    const extra=(item.replies||[]).filter(t=>!(local.replies||[]).some(l=>sameTurn(l,t)))
+    if(extra.length)local.replies=[...extra,...(local.replies||[])].sort((a,b)=>(a.at||0)-(b.at||0))
+    if(!sameTurn(local,item)){
+      const versions=[...(item.versions||[{answer:item.answer}]),...(local.versions||[{answer:local.answer}])]
+      local.versions=versions.filter((v,i)=>versions.findIndex(o=>o.answer===v.answer)===i).slice(-5)
+      local.version=Math.max(0,local.versions.findIndex(v=>v.answer===local.answer))
+    }
+    merged.push(local)
+  }
+  for(const item of mine.items){
+    if(used.has(item))continue
+    if(taken.has(item.id)){renamed.set(item.id,++next);item.id=next;delete item.x;delete item.y}
+    merged.push(item)
+  }
+  for(const item of mine.items)if(!used.has(item)&&renamed.has(item.parent))item.parent=renamed.get(item.parent)
+  mine.items=merged
+  mine.revision=saved.revision
+}
+function save(note=current){
+  const snapshot=JSON.stringify(note)
   writes=writes.then(async()=>{
-    const state=JSON.parse(snapshot)
-    state.revision=note.revision
-    await call('save',JSON.stringify(state))
+    let state=JSON.parse(snapshot)
+    for(let attempt=0;;attempt++){
+      state.revision=note.revision
+      try{await call('save',JSON.stringify(state));break}
+      catch(e){
+        const text=e?.message||String(e)
+        if(attempt>4)throw e
+        if(text.startsWith('conflict|')){
+          mergeNote(note,JSON.parse(text.slice(9)))
+          state=JSON.parse(JSON.stringify(note))
+          if(note===current&&!busy)setTimeout(render)
+        }else if(text.startsWith('deleted|')){
+          // Deleted in another window while this one was still being used: keep it as a new note.
+          note.id=state.id=crypto.randomUUID()
+          delete note.revision;delete state.revision
+        }else throw e
+      }
+    }
     note.revision=(note.revision||0)+1
-  }).catch(e=>error('Could not save locally. '+e.message))
+  }).catch(e=>error('Could not save locally. '+(e?.message||e)))
   return writes
 }
 form.onsubmit=e=>{
   e.preventDefault()
   const question=input.value.trim()
-  if(!question||!initialized||changingMode||(!busy&&mode.disabled))return
+  if(!question||!initialized||changingMode||(!busy&&mode.disabled)||tooLong())return
   queue.push({question,choice:model.value,turnScope:scope,snapshot:scope==='snapshot'?transcript:''})
   input.value=''
+  grow()
+  dropDraft()
   if(!busy)respond()
   else drawPending()
+}
+// Questions sent while an answer was running. If that answer fails, they wait here.
+const held=[], waiting=$('#waiting')
+function drawWaiting(){
+  const jobs=busy?(retrying?queue:queue.slice(1)):held, list=busy?queue:held
+  waiting.hidden=!jobs.length||historyOpen
+  waiting.replaceChildren(...(jobs.length?[el('small',busy?'Up next':'Not asked yet')]:[]))
+  for(const job of jobs){
+    const row=el('div','','waitRow'), remove=el('button','×')
+    remove.type='button';remove.setAttribute('aria-label','Remove question')
+    remove.onclick=()=>{list.splice(list.indexOf(job),1);drawWaiting()}
+    row.append(el('span',job.question))
+    if(!busy){
+      const ask=el('button','Ask');ask.type='button'
+      ask.onclick=()=>{if(busy)return;held.splice(held.indexOf(job),1);queue.push(job);respond()}
+      row.append(ask)
+    }
+    row.append(remove);waiting.append(row)
+  }
+}
+function tooLong(){
+  const max=limits().question, length=size(input.value)
+  $('#count').hidden=length<max*.8
+  $('#count').textContent=length>max?'Too long by '+(length-max).toLocaleString()+' characters':(max-length).toLocaleString()+' characters left'
+  $('#count').classList.toggle('over',length>max)
+  return length>max
+}
+// The box grows with the question, up to a share of the window, then scrolls.
+function grow(){
+  input.style.height='auto'
+  const base=input.offsetHeight, most=Math.max(base,Math.min(220,innerHeight*.38))
+  input.style.height=input.value?Math.min(most,Math.max(base,input.scrollHeight))+'px':''
+  tooLong()
+}
+// An unsent question outlives its window. It is offered again in the next empty note.
+const DRAFT='marginDraft'
+function keepDraft(){
+  const text=[input.value.trim(),...held.map(job=>job.question)].filter(Boolean).join('\n')
+  if(!text)return
+  try{localStorage.setItem(DRAFT,JSON.stringify({text,quote,app:source.app||'',at:Date.now()}))}catch{}
+}
+window.addEventListener('pagehide',keepDraft)
+function dropDraft(){draftChip.hidden=true}
+const draftChip=$('#draft')
+function offerDraft(){
+  draftChip.hidden=true
+  if(current||busy||input.value||historyOpen)return
+  let draft;try{draft=JSON.parse(localStorage.getItem(DRAFT))}catch{}
+  if(!draft?.text)return
+  $('#draftText').textContent='Unsent: “'+draft.text+'”'
+  $('#draftText').title=draft.text
+  draftChip.hidden=false
+  $('#draftUse').onclick=()=>{
+    if(!quote&&draft.quote)quote=draft.quote
+    try{localStorage.removeItem(DRAFT)}catch{}
+    draftChip.hidden=true
+    render()
+    input.value=draft.text
+    grow();occupancy()
+  }
+  $('#draftDrop').onclick=()=>{try{localStorage.removeItem(DRAFT)}catch{};draftChip.hidden=true;sizePanel()}
 }
 // Dreaming: tag how a question asks, never what about. See docs/dreaming.md.
 const ASKS={
@@ -1009,10 +1455,11 @@ function logQuestion(question,parent){
   logSignal(signal)
 }
 async function respond(){
-  const {question,choice,turnScope,snapshot}=queue[0]
+  const job=queue[0], {question,choice,turnScope,snapshot}=job
   const parent=parentNote||focusedNote||current?.items.at(-1)
   logQuestion(question,parent)
-  const prior=buildChain(parent)
+  const limit=limits(choice)
+  const prior=parent||source.parentChain?buildChain(parent,limit.prior):''
   busy=true;call('working','yes')
   streamID=crypto.randomUUID();streamText='';streamStopped=timedOut=false
   streamStage=turnScope==='window'||turnScope==='screen'?'Reading window…':'Thinking…'
@@ -1022,34 +1469,38 @@ async function respond(){
     const turnText=turnScope==='snapshot'?snapshot:turnScope==='selection'?'':await call('read',turnScope)
     if(streamStopped)throw new Error('Stopped')
     streamStage='Thinking…';drawPending()
-    const budget=Math.max(600,7800-question.length-quote.length-prior.length)
-    const start=Math.max(0,turnText.indexOf(quote.slice(0,40))-Math.floor(budget/3))
-    const prompt='Screen reference:\n'+turnText.slice(start,start+budget)+'\nPrevious notes:\n'+prior+'\nQuoted passage:\n'+quote+'\nFinal question: '+question
-    arm()
-    const answer=await call('ask',prompt,choice,streamID).finally(()=>clearTimeout(watchdog))
+    const prompt=composePrompt({screen:turnText,prior,quoted:quote,question,choice})
+    arm(FIRST_MS)
+    const {answer,cut}=readReply(await call('ask',prompt,choice,streamID).finally(()=>clearTimeout(watchdog)))
     if(streamStopped)throw new Error('Stopped')
-    if(!String(answer||'').trim())throw new Error('model|The model returned an empty answer.')
     if(!current){
       const app=turnScope==='snapshot'&&!quote?($('#snapshot')?.dataset.source||source.app):source.app
       current={id:crypto.randomUUID(),app,...(source.parentQuestion?{branchOf:{noteId:source.parentNoteId||'',itemId:Number(source.parentItemId)||1,question:source.parentQuestion}}:{}),items:[]}
       notes.unshift(current)
     }
-    const stored={question,answer}
-    if(parent&&!parentNote)(parent.replies??=[]).push(stored)
-    else current.items.push(Object.assign(stored,{id:current.items.length+1,parent:parent?.id,quote}))
+    const stored={question,answer,at:Date.now(),...(cut?{cut:true}:{})}
+    if(parent&&!parentNote)(parent.replies??=[]).push(Object.assign(stored,quote?{quote}:{}))
+    else current.items.push(Object.assign(stored,{id:Math.max(0,...current.items.map(i=>i.id))+1,parent:parent?.id,quote}))
     retryContext.set(stored,{prompt,choice})
     parentNote=null
     quote=''
     await save()
     queue.shift()
   }catch(e){
-    input.value=[...queue.map(q=>q.question),input.value].filter(Boolean).join('\n')
-    queue.length=0
-    if(timedOut||!streamStopped)failure(timedOut?timeoutError():e,()=>form.requestSubmit())
+    // The failed question goes back in the box, unless something new is being typed there.
+    const rest=queue.splice(0).slice(1)
+    if(input.value.trim()){held.unshift(job,...rest)}
+    else{input.value=question;held.unshift(...rest)}
+    if(timedOut||!streamStopped)failure(timedOut?timeoutError():e,picked=>{
+      if(input.value.trim()===question)input.value=''
+      if(held.includes(job))held.splice(held.indexOf(job),1)
+      queue.push({...job,choice:picked??model.value})
+      respond()
+    })
   }
   busy=false;streamID='';call('working','no')
   if(queue.length)return respond()
-  call('settled')
+  settle()
   render()
   main.querySelector('article:last-of-type .md:last-of-type')?.classList.add('new')
 }
@@ -1068,30 +1519,48 @@ function showNote(item){
 $('#canvasBtn').onclick=()=>showNote(null)
 $('#focusBtn').onclick=()=>showNote(parentNote||current.items.at(-1))
 $('#collapse').onclick=()=>call('collapse',(focusedNote||current?.items[0])?.question||input.value)
+// Read every position first, then write. Mixing the two makes the browser lay out once per card.
 function highlightCard(){
   if(!historyOpen)return
-  const center=main.scrollTop+Math.min(110,main.clientHeight/2)
+  const center=main.scrollTop+Math.min(110,main.clientHeight/2), low=main.scrollTop-400, high=main.scrollTop+main.clientHeight+400
+  const near=[]
   for(const card of main.children){
     if(!card.classList.contains('entry'))continue
-    const distance=Math.min(1,Math.abs(card.offsetTop+card.offsetHeight/2-center)/180)
+    const top=card.offsetTop, height=card.offsetHeight
+    if(top+height>low&&top<high)near.push([card,Math.min(1,Math.abs(top+height/2-center)/180)])
+  }
+  for(const [card,distance] of near){
     card.style.transform='scale('+(1-distance*.065)+')'
     card.style.opacity=1-distance*.28
   }
 }
-main.addEventListener('scroll',highlightCard)
-function historyCards(){
-  main.replaceChildren()
-  const query=search.value.trim().toLocaleLowerCase()
-  for(const note of notes){
-    const match=note.items.find(item=>[item.question,item.answer,item.quote,...(item.replies||[]).flatMap(r=>[r.question,r.answer])].join(' ').toLocaleLowerCase().includes(query))
-    if(!match&&!note.app?.toLocaleLowerCase().includes(query))continue
-    const item=match||note.items[0]
+const PAGE=40
+let matches=[], shownCards=0
+main.addEventListener('scroll',()=>{
+  if(!historyOpen)return
+  if(main.scrollTop+main.clientHeight>main.scrollHeight-900)moreCards()
+  highlightCard()
+})
+function moreCards(){
+  for(const {note,item,query} of matches.slice(shownCards,shownCards+PAGE)){
     const card=el('button','','entry')
     const count=note.items.length
-    card.append(el('small',(note.app||'Margin')+'  ·  '+count+(count===1?' note':' notes')),el('strong',item.question),el('span',plain(item.answer)))
+    card.append(el('small',(note.app||'Margin')+'  ·  '+count+(count===1?' note':' notes')),el('strong',item.question),el('span',plain(spoken(item.answer)).slice(0,300)))
     card.onclick=()=>selectResult(note,query?item:null)
     main.append(card)
   }
+  shownCards=Math.min(matches.length,shownCards+PAGE)
+}
+function historyCards(){
+  main.replaceChildren()
+  const query=search.value.trim().toLocaleLowerCase()
+  matches=[];shownCards=0
+  for(const note of notes){
+    const match=note.items.find(item=>[item.question,item.answer,item.quote,...(item.replies||[]).flatMap(r=>[r.question,r.answer,r.quote])].join(' ').toLocaleLowerCase().includes(query))
+    if(!match&&!note.app?.toLocaleLowerCase().includes(query))continue
+    if(note.items.length)matches.push({note,item:match||note.items[0],query})
+  }
+  moreCards()
   if(!main.childElementCount)main.append(el('p',query?'No matching notes.':'Your first note will appear here.'))
   main.scrollTop=0
   requestAnimationFrame(highlightCard)
@@ -1104,6 +1573,7 @@ search.onkeydown=e=>{
 main.addEventListener('keydown',e=>{
   if(!historyOpen||!['ArrowUp','ArrowDown'].includes(e.key))return
   e.preventDefault()
+  if(e.key==='ArrowDown'&&!e.target.nextElementSibling)moreCards()
   const next=e.key==='ArrowDown'?e.target.nextElementSibling:e.target.previousElementSibling||search
   next?.focus()
 })
@@ -1158,22 +1628,30 @@ function selectResult(note,item){
   render()
   main.scrollTop=0
 }
-function filterPopup(){
+const RESULTS=60
+function filterPopup(limit=RESULTS){
   const q=query.value.trim().toLocaleLowerCase()
   results.replaceChildren()
+  let found=0
   for(const note of notes){
     for(const item of note.items){
-      const fields=[item.question,item.quote,item.answer,note.app,...(item.replies||[]).flatMap(r=>[r.question,r.answer])]
+      const fields=[item.question,item.quote,item.answer,note.app,...(item.replies||[]).flatMap(r=>[r.question,r.answer,r.quote])]
       const match=fields.find(t=>t?.toLocaleLowerCase().includes(q))
       if(!match)continue
+      if(++found>limit)continue
       const b=el('button','')
-      b.append(el('strong',item.question),el('small',plain(match===item.question?item.answer:match)))
+      b.append(el('strong',item.question),el('small',plain(spoken(match===item.question?item.answer:match)).slice(0,300)))
       b.onclick=()=>selectResult(note,item)
       results.append(b)
-      if(results.children.length===60)return
     }
   }
-  if(!results.children.length)results.append(el('p',q?'No matching notes.':'No saved notes yet.'))
+  if(!found)results.append(el('p',q?'No matching notes.':'No saved notes yet.'))
+  $('#resultCount').textContent=found>limit?'Showing '+limit+' of '+found.toLocaleString():found?found.toLocaleString()+(found===1?' result':' results'):''
+  if(found>limit){
+    const more=el('button','Show '+Math.min(RESULTS,found-limit)+' more','moreResults')
+    more.onclick=()=>{filterPopup(limit+RESULTS);results.querySelectorAll('button')[limit]?.focus()}
+    results.append(more)
+  }
 }
 async function openSearch(){
   if(busy)return
@@ -1184,7 +1662,7 @@ async function openSearch(){
   if(!popup.open)popup.showModal()
   query.focus()
 }
-query.oninput=filterPopup
+query.oninput=()=>filterPopup()
 popup.onkeydown=e=>{
   if(e.key==='Enter'&&e.target===query){e.preventDefault();results.querySelector('button')?.click()}
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){
@@ -1203,7 +1681,15 @@ $('#more').onclick=()=>{menu.hidden=!menu.hidden;$('#remove').textContent='Delet
 $('#remove').onclick=async e=>{
   if(!current||busy)return
   if(e.target.textContent!=='Confirm deletion'){e.target.textContent='Confirm deletion';return}
-  try{await writes;await call('delete',JSON.stringify(current));reset()}catch(e){error(e)}
+  try{await writes;await call('delete',JSON.stringify(current));reset()}
+  catch(e){
+    const text=e?.message||String(e)
+    if(text.startsWith('conflict|')){
+      mergeNote(current,JSON.parse(text.slice(9)));render()
+      error('Another window added to this note, so it was not deleted. Check it, then delete again.')
+    }else if(text.startsWith('deleted|'))reset()
+    else error(e)
+  }
 }
 const prefs=$('#prefs'), keys=$('#keys')
 const PREF_PANES=[['general','General','gearshape'],['appearance','Appearance','circle.lefthalf.filled'],['models','Models','cpu'],['capture','Selection & Capture','text.viewfinder'],['learning','Learning profile','brain.head.profile'],['shortcuts','Shortcuts','command'],['about','About','info.circle']]
@@ -1230,8 +1716,8 @@ for(const [id,label] of PREF_PANES){
   button.onclick=()=>setPrefSection(id,button.getAttribute('aria-expanded')!=='true',true)
 }
 refreshPrefSections()
-let bindings={toggle:{key:'M',flags:9},search:{key:'K',flags:1},new:{key:'N',flags:1},history:{key:'H',flags:9},collapse:{key:'M',flags:3}}
-let recording='', showHint=true
+let bindings={toggle:{key:'M',flags:5},search:{key:'K',flags:1},new:{key:'N',flags:1},history:{key:'H',flags:9},collapse:{key:'M',flags:3}}
+let recording='', showHint=true, layoutKeys={}
 const labels={toggle:'Open a note (anywhere)',search:'Search',new:'New note',history:'History',collapse:'Collapse note'}
 const chord=({key,flags})=>(flags&4?'⌃':'')+(flags&2?'⌥':'')+(flags&8?'⇧':'')+(flags&1?'⌘':'')+key
 function displayHint(){
@@ -1268,6 +1754,9 @@ function applyPreferences(p){
     $('#winSizeNote').textContent=label
     $('#onboardSizeNote').textContent=label.replace(' · ','\n').replaceAll(' pt','')
   }
+  if(p.answerLength&&document.activeElement!==$('#answerLength'))$('#answerLength').value=p.answerLength
+  layoutKeys=p.layout||{}
+  $('#keyboardTip').textContent='Selected text with the keyboard? The bubble only follows the mouse. Press '+chord(bindings.toggle)+' instead.'
   if(typeof p.dreaming==='boolean'){
     $('#dreaming').checked=p.dreaming
     if(document.activeElement!==$('#profile'))$('#profile').value=p.profile||''
@@ -1324,32 +1813,43 @@ async function preferences(pane){
 }
 
 const onboarding=$('#onboarding')
-let onboardStep=0, onboardTimer, onboardChecking=false, onboardOpening=false, onboardPrefs=null, onboardModels=[]
+let onboardStep=0, onboardTimer, onboardChecking=false, onboardOpening=false, onboardPrefs=null, onboardModels=[], onboardList=null, onboardTested=''
 const onboardSteps=[
   ['Your shortcut',()=>`Press ${chord(bindings.toggle)} to open a new Margin note from anywhere. You can change it in Settings.`],
   ['Enable accessibility',()=>`Allow ${onboardPrefs?.accessPane||'Accessibility'} to bring selected text into Margin.`],
-  ['Screen recording',()=> 'Optional: allow screen recording to use window or screen text as context. Selection-only mode works without it.'],
-  ['Choose a model',()=> 'Margin can use Apple Intelligence or an installed local Ollama model. Enable Apple Intelligence in System Settings if needed.'],
-  ['Window size',()=> 'Resize the empty note and its response separately. Done saves both sizes.'],
+  ['Screen recording',()=> 'Optional: allow screen recording to use window or screen text as context. Without it, Margin still sees the text you highlight.'],
+  ['Choose a model',()=> hasModel()?'Margin has a model to answer with. You can add more at any time in Settings.':'Margin needs a model to answer questions. Turn on Apple Intelligence, install Ollama and pull a model, or add an API key for a cloud model.'],
+  ['Window size',()=> 'The standard size works well. You can change it here, or later in Settings.'],
   ['Try it',()=>`Select text in another app, then press ${chord(bindings.toggle)}. Ask a question to start a note.`]
 ]
+const cloudNames=()=>(onboardList?.cloud||[]).map(c=>c.name)
+const hasModel=()=>!!onboardPrefs?.appleModel||onboardModels.length>0||cloudNames().length>0
+function modelSummary(){
+  const lines=[onboardPrefs?.appleModel?'Apple Intelligence is on.':'Apple Intelligence is off.']
+  lines.push(onboardModels.length?'Local models: '+onboardModels.join(', ')+'.':'No local Ollama models found.')
+  if(cloudNames().length)lines.push('Cloud models: '+cloudNames().join(', ')+'.')
+  for(const m of onboardList?.hidden||[])lines.push(m.name.replace(/:latest$/,'')+' is installed but not used: '+m.reason)
+  return lines.join(' ')
+}
 function drawOnboarding(){
   const [title,description]=onboardSteps[onboardStep]
   $('#onboardProgress').textContent=`${onboardStep+1} / ${onboardSteps.length}`
   $('#onboardTitle').textContent=title; $('#onboardText').textContent=description()
-  $('#onboardStatus').textContent=onboardStep===1?(onboardPrefs?.access?'Allowed':'Not yet allowed'):onboardStep===2?(onboardPrefs?.screen?'Allowed':'Optional · not yet allowed'):onboardStep===3?((onboardPrefs?.appleModel?'Apple Intelligence available. ':'Apple Intelligence unavailable. ')+(onboardModels.length?'Local models: '+onboardModels.join(', '):'No local Ollama models detected.')) : ''
+  $('#onboardStatus').textContent=onboardStep===1?(onboardPrefs?.access?'Allowed':'Not yet allowed'):onboardStep===2?(onboardPrefs?.screen?'Allowed':'Optional · not yet allowed'):onboardStep===3?onboardTested||modelSummary():''
   $('#onboardSize').hidden=onboardStep!==4
-  const action=$('#onboardAction'); action.hidden=![1,2].includes(onboardStep)
-  action.textContent=onboardStep===1?'Open accessibility settings':'Open screen settings'
+  const action=$('#onboardAction'); action.hidden=!([1,2].includes(onboardStep)||onboardStep===3&&!onboardPrefs?.appleModel)
+  action.textContent=['','Open accessibility settings','Open screen settings','Turn on Apple Intelligence'][onboardStep]||''
+  $('#onboardOllama').hidden=onboardStep!==3||onboardModels.length>0
+  $('#onboardKey').hidden=onboardStep!==3
+  $('#onboardTest').hidden=onboardStep!==3||!hasModel()
   $('#onboardBack').hidden=onboardStep===0
   $('#startTour').hidden=onboardStep!==onboardSteps.length-1
-  $('#onboardNext').hidden=onboardStep===4
-  $('#onboardNext').textContent=onboardStep===onboardSteps.length-1?'Done':'Continue'
+  $('#onboardNext').textContent=onboardStep===onboardSteps.length-1?'Done':onboardStep===3&&!hasModel()?'Continue without a model':'Continue'
 }
 async function refreshOnboarding(){
   if(onboardChecking||!onboarding.open)return
   onboardChecking=true
-  try{onboardPrefs=await call('preferences'); if(onboardPrefs?.bindings)bindings=onboardPrefs.bindings; applyPreferences(onboardPrefs); const found=await call('models'); if(Array.isArray(found))onboardModels=found; if(onboarding.open)drawOnboarding()}
+  try{onboardPrefs=await call('preferences'); if(onboardPrefs?.bindings)bindings=onboardPrefs.bindings; applyPreferences(onboardPrefs); const found=await call('models'); if(Array.isArray(found))onboardModels=found; const list=await call('modelList').catch(()=>null); if(list&&Array.isArray(list.cloud))onboardList=list; if(onboarding.open)drawOnboarding()}
   catch(e){if(onboarding.open)$('#onboardStatus').textContent=e.message||String(e)}
   finally{onboardChecking=false}
 }
@@ -1358,14 +1858,33 @@ async function openOnboarding(){
   onboardOpening=true
   if(prefs.open)prefs.close()
   await call('settings','open')
-  onboardStep=0; onboarding.showModal(); onboardOpening=false; drawOnboarding(); refreshOnboarding()
+  onboardStep=0; onboardTested=''; onboarding.showModal(); onboardOpening=false; drawOnboarding(); $('#onboardNext').focus(); refreshOnboarding()
   onboardTimer=setInterval(refreshOnboarding,1000)
 }
 $('#openOnboarding').onclick=openOnboarding
-$('#onboardBack').onclick=()=>{if(onboardStep===4)call('dismissPicker');onboardStep--;drawOnboarding();if(onboardStep===4)chooseWindowSize()}
-$('#onboardNext').onclick=()=>{if(onboardStep===onboardSteps.length-1){localStorage.setItem('marginOnboardingDone','yes');onboarding.close()}else{onboardStep++;drawOnboarding();if(onboardStep===4)chooseWindowSize()}}
-$('#onboardSkip').onclick=()=>{localStorage.setItem('marginOnboardingDone','yes');onboarding.close()}
-$('#onboardAction').onclick=()=>call(onboardStep===1?'access':'recording')
+const leaveSizeStep=()=>{if(onboardStep===4)call('dismissPicker')}
+$('#onboardBack').onclick=()=>{leaveSizeStep();onboardStep--;drawOnboarding()}
+$('#onboardNext').onclick=()=>{leaveSizeStep();if(onboardStep===onboardSteps.length-1){localStorage.setItem('marginOnboardingDone','yes');onboarding.close()}else{onboardStep++;drawOnboarding()}}
+$('#onboardSkip').onclick=()=>{leaveSizeStep();localStorage.setItem('marginOnboardingDone','yes');onboarding.close()}
+$('#onboardAction').onclick=()=>call(['','access','recording','appleSettings'][onboardStep])
+// Proves the model works before setup ends. Nothing is saved.
+$('#onboardTest').onclick=async()=>{
+  const button=$('#onboardTest'), chosen=onboardList?.default||''
+  const choice=chosen||(onboardPrefs?.appleModel?'':onboardModels[0]||'cloud:'+onboardList?.cloud?.[0]?.id)
+  button.disabled=true;onboardTested='Asking “Why is the sky blue?”…';drawOnboarding()
+  try{onboardTested='It works: '+plain(readReply(await call('ask','Final question: Why is the sky blue? Answer in one short sentence.',choice,crypto.randomUUID())).answer).slice(0,240)}
+  catch(e){onboardTested=describe(e).text}
+  button.disabled=false
+  drawOnboarding()
+}
+$('#onboardOllama').onclick=()=>call('open','https://ollama.com/download')
+$('#onboardKey').onclick=async()=>{
+  localStorage.setItem('marginOnboardingDone','yes')
+  onboarding.close()
+  await preferences('models')
+  $('#addModel').open=true
+  $('#mModel').focus()
+}
 onboarding.onclose=async()=>{clearInterval(onboardTimer);if(tour.open)return;await call('settings','close');sizePanel();input.focus()}
 
 const sizePicker=$('#sizePicker')
@@ -1381,7 +1900,7 @@ async function selectSizeState(state){if(sizePickerBusy)return;sizePickerBusy=tr
 $('#sizeEmpty').onclick=()=>selectSizeState('empty')
 $('#sizeResponse').onclick=()=>selectSizeState('response')
 iconLabel($('#sampleBranch'),'branch','Branch')
-iconLabel($('#sampleFloat'),'float','Float')
+iconLabel($('#sampleFloat'),'float','Pop out')
 function sizePickerReadout(){$('#sizeReadout').textContent=`${innerWidth} × ${innerHeight} pt`}
 window.addEventListener('resize',()=>{if(sizePicker.open)sizePickerReadout()})
 function sizePickerUnavailable(){
@@ -1438,10 +1957,12 @@ $('#resetGlass').onclick=async()=>{try{applyPreferences(await call('glassOpacity
 const PROVIDERS={anthropic:'Anthropic',openai:'OpenAI',gemini:'Google Gemini',compatible:'OpenAI-compatible'}
 const MODEL_HINTS={anthropic:'Model id, such as claude-…',openai:'Model id, such as gpt-…',gemini:'Model id, such as gemini-…',compatible:'Model id, as the server names it'}
 const plainError=e=>String(e?.message||e).replace(/^[a-z]+\|/,'')
+const connected=reply=>String(reply||'').trim()?'Connected · replied “'+reply.trim()+'”':'Connected'
 function modelRow(title,detail,actions=[]){
   const row=el('div','','mrow'), text=el('div')
   text.append(el('b',title),el('span',detail))
   row.append(text,...actions)
+  text.lastChild.title=detail
   return row
 }
 function drawModels(){
@@ -1455,13 +1976,14 @@ function drawModels(){
   rows.replaceChildren(
     modelRow('Apple Intelligence',list.apple?'Built in · on this Mac':'Built in · turn it on in System Settings'),
     modelRow('Ollama',list.ollama.length?list.ollama.length+' local model'+(list.ollama.length===1?'':'s')+': '+list.ollama.map(n=>n.replace(/:latest$/,'')).join(', '):'No local models found. Start Ollama and pull a model to use it here.'))
+  for(const m of list.hidden||[])rows.append(modelRow(m.name.replace(/:latest$/,''),'Not shown in Margin · '+m.reason))
   for(const c of list.cloud){
     const status=el('small','')
     const test=el('button','Test'), remove=el('button','Remove')
     test.type=remove.type='button'
     test.onclick=async()=>{
       status.className='';status.textContent='Testing…'
-      try{const reply=await call('modelTest',JSON.stringify({id:c.id}));status.textContent='Connected · replied “'+reply.trim()+'”'}
+      try{const reply=await call('modelTest',JSON.stringify({id:c.id}));status.textContent=connected(reply)}
       catch(e){status.className='error';status.textContent=plainError(e)}
     }
     remove.onclick=async()=>{
@@ -1486,7 +2008,7 @@ $('#mProvider').onchange=()=>{
 $('#mProvider').onchange()
 $('#mTest').onclick=async()=>{
   modelStatus('Testing…')
-  try{const reply=await call('modelTest',JSON.stringify(modelForm()));modelStatus('Connected · replied “'+reply.trim()+'”','ok')}
+  try{const reply=await call('modelTest',JSON.stringify(modelForm()));modelStatus(connected(reply),'ok')}
   catch(e){modelStatus(plainError(e),'error')}
 }
 $('#mAdd').onclick=async()=>{
@@ -1505,6 +2027,7 @@ call('symbols',JSON.stringify([...new Set(Object.values(PAGE_SYMBOLS))])).then(m
   for(const [id,name] of Object.entries(PAGE_SYMBOLS))if(masks?.[name])$('#'+id).style.setProperty('--sym',`url("${masks[name]}")`)
 }).catch(()=>{})
 $('#branchSurface').onchange=async e=>{try{await call('branchSurface',e.target.value)}catch(err){error(err);applyPreferences(await call('preferences'))}}
+$('#answerLength').onchange=async e=>{try{await call('answerLength',e.target.value)}catch(err){error(err)}}
 $('#showBubble').onchange=async e=>{bubble=e.target.checked;bubbleLabel();try{await call('bubble',bubble?'on':'off')}catch(err){error(err);applyPreferences(await call('preferences'))}}
 $('#bubbleWindow').onchange=async e=>{try{await call('bubbleContext',e.target.checked?'on':'off')}catch(err){error(err);applyPreferences(await call('preferences'))}}
 $('#config').onclick=()=>preferences()
@@ -1560,10 +2083,17 @@ $('#paste').onclick=async()=>{
   $('#notice').textContent=''
   render()
 }
-$('#quit').onclick=()=>call('quit')
+$('#quit').onclick=()=>{keepDraft();call('quit')}
+// The letter printed on the key, whatever the keyboard layout. Option changes what a key
+// types, so then the layout sent by Swift decides. The US position is the last resort.
+function keyName(e){
+  const typed=e.key.length===1?e.key.toUpperCase():''
+  if(!e.altKey&&/^[A-Z0-9]$/.test(typed))return typed
+  return layoutKeys[e.code]||e.code.replace(/^(Key|Digit)/,'')
+}
 document.onkeydown=e=>{
   const flags=+e.metaKey+2*e.altKey+4*e.ctrlKey+8*e.shiftKey
-  const key=e.code.replace(/^(Key|Digit)/,'')
+  const key=keyName(e)
   if(sizePicker.open||tour.open)return
   if(prefs.open){
     if(!recording)return
@@ -1591,9 +2121,9 @@ document.onclick=e=>{if(!e.target.closest('nav,#more'))menu.hidden=true;if(!e.ta
 const tour=$('#tour'), tourStage=$('#tourStage')
 const tourSteps=[
   ['Open a note anywhere','Use the shortcut in any app for a fresh floating note. Try the button below.'],
-  ['Bring a passage with you','Highlight text in a supported app, then click the Margin bubble. Try it on the highlighted words.'],
+  ['Bring a passage with you','Highlight text with the mouse, then click the Margin bubble. Selected it with the keyboard? Use the shortcut instead. Try the highlighted words.'],
   ['Ask about the passage','Send this sample question and watch the answer appear. You can stop a real reply as it streams.'],
-  ['Follow a thought','Branch links a follow-up on the canvas. Float opens it in a separate window. Try both layouts.'],
+  ['Follow a thought','Branch links a follow-up on the canvas. Pop out opens it in a separate window. Try both layouts.'],
   ['Make Margin yours','Open ••• → Settings to choose a model or edit how Margin teaches you. Explore the options below.']
 ]
 let tourIndex=0, stopTour
@@ -1678,7 +2208,7 @@ function drawTourStep(stage,step,shortcut){
       canvas.replaceChildren(el('span','Leaf color','tour-node'),el('span','Chlorophyll','tour-node tour-child'))
       canvas.setAttribute('aria-label',floating?'Separate floating windows':'Linked notes on the canvas')
     }
-    sample.append(canvas,button('Branch',()=>layout(false),'branch'),button('Float',()=>layout(true),'float'))
+    sample.append(canvas,button('Branch',()=>layout(false),'branch'),button('Pop out',()=>layout(true),'float'))
   }else{
     const detail=el('p','Choose a section to see what it does.','tour-explanation')
     sample.append(detail)

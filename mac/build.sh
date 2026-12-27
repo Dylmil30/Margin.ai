@@ -12,7 +12,7 @@ if [[ -n "$previous" && -z "$identity" ]]; then
 fi
 mkdir -p "$app/Contents/"{MacOS,Resources}
 swiftc -target "$(uname -m)-apple-macos26.0" main.swift PickerGeometry.swift Context.swift Pin.swift Commands.swift Sharing.swift Dreaming.swift Models.swift -o "$app/Contents/MacOS/Margin"
-cp index.html "$app/Contents/Resources/"
+cp index.html vendor/katex.min.js vendor/KATEX-LICENSE "$app/Contents/Resources/"
 cp icon/AppIcon.icns "$app/Contents/Resources/"
 # The build number counts commits (plus one for uncommitted changes here), so it rises with every build that ships.
 version=0.2.0

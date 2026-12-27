@@ -19,6 +19,12 @@ struct CloudModel: Codable, Equatable {
     }
 }
 
+@MainActor
+final class StreamOutcome {
+    var cut = false
+    var reported = Date.distantPast
+}
+
 enum CloudModels {
     #if MARGIN_TESTS
     static let defaults = testDefaults
@@ -130,31 +136,54 @@ enum CloudModels {
     // MARK: Calls
 
     // A tiny request that proves the URL, model and key work. Returns the reply's first words.
+    // Models that reason first can spend the whole allowance before writing. That still proves
+    // the connection, and returns "".
+    @MainActor
     static func test(_ model: CloudModel, key: String?) async throws -> String {
-        let reply = try await stream(model, key: key, prompt: "Reply with the single word OK.", system: "Answer in one word.", maxTokens: 16) { _ in }
-        return String(reply.prefix(40))
+        let outcome = StreamOutcome()
+        do {
+            let reply = try await stream(model, key: key, prompt: "Reply with the single word OK.", system: "Answer in one word.", maxTokens: 512,
+                                         onEvent: { if case .cut = $0 { outcome.cut = true } }, onUpdate: { _ in })
+            return String(reply.prefix(40))
+        } catch {
+            if outcome.cut { return "" }
+            throw error
+        }
+    }
+
+    // Room for the answer and, on models that reason first, for the reasoning too. Servers
+    // behind the compatible option often run models with small windows.
+    static func allowance(_ provider: String) -> Int {
+        switch provider {
+        case "openai", "gemini": return 8192
+        case "compatible": return 2048
+        default: return 4096
+        }
     }
 
     static func complete(_ model: CloudModel, system: String, prompt: String) async throws -> String {
-        try await stream(model, key: nil, prompt: prompt, system: system) { _ in }
+        try await stream(model, key: nil, prompt: prompt, system: system, onUpdate: { _ in })
     }
 
     // onUpdate receives the complete answer so far, like LocalModels.stream. Cancel the Task to stop.
-    static func stream(_ model: CloudModel, key: String? = nil, prompt: String, system: String, maxTokens: Int = 1024,
-                       onUpdate: @MainActor (String) -> Void) async throws -> String {
+    static func stream(_ model: CloudModel, key: String? = nil, prompt: String, system: String, maxTokens: Int? = nil,
+                       onEvent: @MainActor (StreamEvent) -> Void = { _ in }, onUpdate: @MainActor (String) -> Void) async throws -> String {
         let secret = key ?? self.key(for: model.id) ?? ""
         if secret.isEmpty && model.provider != "compatible" {
             throw failure("model|This model has no API key. Add it again in Settings → Models.")
         }
-        let request = try makeRequest(model, key: secret, prompt: prompt, system: system, maxTokens: maxTokens)
+        let request = try makeRequest(model, key: secret, prompt: prompt, system: system,
+                                      maxTokens: maxTokens ?? allowance(model.provider))
         let (bytes, response) = try await URLSession.shared.bytes(for: request)
         guard let http = response as? HTTPURLResponse else { throw failure("model|No response from \(model.label).") }
         guard (200..<300).contains(http.statusCode) else {
             throw failure(httpFailure(http.statusCode, model: model))
         }
-        var text = ""
+        var text = "", cut = false
         for try await line in bytes.lines {
             try Task.checkCancellation()
+            // Any line, keep-alives included, means the server is still at work.
+            await onEvent(.active)
             guard line.hasPrefix("data:") else { continue }
             let payload = line.dropFirst(5).trimmingCharacters(in: .whitespaces)
             if payload == "[DONE]" { break }
@@ -167,14 +196,21 @@ enum CloudModels {
                 text += chunk
                 await onUpdate(text)
             }
+            if !cut, reachedLimit(event, provider: model.provider) {
+                cut = true
+                await onEvent(.cut)
+            }
             if model.provider == "anthropic", event["type"] as? String == "message_stop" { break }
         }
         try Task.checkCancellation()
-        guard !text.isEmpty else { throw failure("model|\(model.label) returned an empty answer.") }
+        guard !text.isEmpty else {
+            throw failure(cut ? "model|\(model.label) used its whole length limit before answering. Ask something shorter, or switch models."
+                              : "model|\(model.label) returned an empty answer.")
+        }
         return text
     }
 
-    private static func makeRequest(_ model: CloudModel, key: String, prompt: String, system: String, maxTokens: Int) throws -> URLRequest {
+    static func makeRequest(_ model: CloudModel, key: String, prompt: String, system: String, maxTokens: Int) throws -> URLRequest {
         let body: [String: Any]
         var url: URL
         var headers = ["Content-Type": "application/json"]
@@ -196,10 +232,12 @@ enum CloudModels {
         default:
             url = URL(string: (model.baseURL ?? "https://api.openai.com/v1") + "/chat/completions")!
             if !key.isEmpty { headers["Authorization"] = "Bearer " + key }
-            body = ["model": model.model, "stream": true, "max_tokens": maxTokens,
+            // OpenAI's newer models refuse max_tokens. Compatible servers may know only that name.
+            let limit = model.provider == "openai" ? "max_completion_tokens" : "max_tokens"
+            body = ["model": model.model, "stream": true, limit: maxTokens,
                     "messages": [["role": "system", "content": system], ["role": "user", "content": prompt]]]
         }
-        var request = URLRequest(url: url, timeoutInterval: 180)
+        var request = URLRequest(url: url, timeoutInterval: 300)
         request.httpMethod = "POST"
         for (name, value) in headers { request.setValue(value, forHTTPHeaderField: name) }
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
@@ -214,10 +252,18 @@ enum CloudModels {
         case "gemini":
             let candidate = (event["candidates"] as? [[String: Any]])?.first
             let parts = (candidate?["content"] as? [String: Any])?["parts"] as? [[String: Any]] ?? []
-            return parts.compactMap { $0["text"] as? String }.joined()
+            return parts.filter { $0["thought"] as? Bool != true }.compactMap { $0["text"] as? String }.joined()
         default:
             let choice = (event["choices"] as? [[String: Any]])?.first
             return (choice?["delta"] as? [String: Any])?["content"] as? String
+        }
+    }
+
+    static func reachedLimit(_ event: [String: Any], provider: String) -> Bool {
+        switch provider {
+        case "anthropic": return (event["delta"] as? [String: Any])?["stop_reason"] as? String == "max_tokens"
+        case "gemini": return (event["candidates"] as? [[String: Any]])?.first?["finishReason"] as? String == "MAX_TOKENS"
+        default: return (event["choices"] as? [[String: Any]])?.first?["finish_reason"] as? String == "length"
         }
     }
 
@@ -229,6 +275,7 @@ enum CloudModels {
         case 404: return "model|\(model.label) wasn't found. Check the model name\(model.provider == "compatible" ? " and base URL" : "")."
         case 429: return "model|\(model.label) is rate limited or out of credit. Try again shortly, or switch model."
         case 500...599: return "model|\(model.label) had a server error (\(status)). Retry, or switch model."
+        case 400, 413, 422: return "model|\(model.label) refused the request (\(status)). It may be too long, or this model may not support chat. Try a shorter question or another model."
         default: return "model|\(model.label) couldn't answer (\(status))."
         }
     }

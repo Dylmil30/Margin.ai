@@ -253,6 +253,10 @@ func unreadableHighlight(_ app: NSRunningApplication, points: [NSPoint]) -> Bool
     return false
 }
 
+// The longest passage Margin attaches, in characters. index.html's EXCERPT matches it. The page
+// shortens a passage further when the chosen model cannot take it, and says so.
+let excerptLimit = 12_000
+
 func selectedText(_ app: NSRunningApplication, at point:NSPoint? = nil) -> String {
     TextAccess.shared.read(app) { currentTextSelection(app, at: point) }?.text ?? ""
 }
@@ -261,7 +265,7 @@ private func selection(in path:[AXUIElement], pid: pid_t, visited:inout Set<AXUI
     func excerpt(_ value:CFTypeRef?) -> String? {
         guard let text = (value as? String)?.trimmingCharacters(in:.whitespacesAndNewlines),
               !text.isEmpty else { return nil }
-        return String(text.prefix(2400))
+        return String(text.prefix(excerptLimit))
     }
     for target in path {
         let role = axAttribute(target, kAXRoleAttribute) as? String
@@ -319,9 +323,9 @@ enum ContextError: LocalizedError {
     case permission, missing, empty
     var errorDescription: String? {
         switch self {
-        case .permission: return "Screen capture is off. Open ••• → Permissions & shortcuts → Screen settings, then add this copy and reopen Margin."
-        case .missing: return "No source window. Open Margin from the page or use Choose window…"
-        case .empty: return "No readable text. Choose Selection only to continue."
+        case .permission: return "Screen capture is off. Open ••• → Settings → Selection & Capture → Screen settings, then add this copy and reopen Margin."
+        case .missing: return "No source window. Open Margin from the page or use Choose a window…"
+        case .empty: return "No readable text. Set “Sees” to highlight to continue."
         }
     }
 }
@@ -373,27 +377,42 @@ func captureSource(_ filter:SCContentFilter) async throws -> CGImage {
     return image
 }
 
+// Things a model does besides writing. active: it is loading or reasoning, so it has not
+// stalled. cut: it hit a length limit, so the answer is incomplete.
+enum StreamEvent { case active, cut }
+
 // Ask only the loopback Ollama daemon and skip remote/cloud model aliases.
 enum LocalModels {
     static let base = URL(string: "http://127.0.0.1:11434/api/")!
-    static func installed() async -> [String] {
+    static func installed() async -> [String] { await catalog().usable }
+
+    // Everything Ollama has, with a reason for each model Margin leaves out.
+    static func catalog() async -> (usable: [String], hidden: [[String:String]]) {
         let request = URLRequest(url: base.appending(path: "tags"), timeoutInterval: 2)
         guard let (data, _) = try? await URLSession.shared.data(for: request),
               let result = try? JSONSerialization.jsonObject(with: data) as? [String:Any],
-              let models = result["models"] as? [[String:Any]] else { return [] }
-        return models.compactMap { model in
-            guard let name = model["name"] as? String, model["remote_host"] == nil,
-                  model["remote_model"] == nil, !name.contains("cloud") else { return nil }
+              let models = result["models"] as? [[String:Any]] else { return ([], []) }
+        return sort(models)
+    }
+    static func sort(_ models: [[String:Any]]) -> (usable: [String], hidden: [[String:String]]) {
+        var usable: [String] = [], hidden: [[String:String]] = []
+        for model in models {
+            guard let name = model["name"] as? String else { continue }
             let details = model["details"] as? [String:Any]
-            let families = details?["families"] as? [String] ?? []
-            let identifiers = [name, details?["family"] as? String ?? ""] + families
-            guard !identifiers.contains(where: { $0.localizedCaseInsensitiveContains("qwen") }) else { return nil }
-            return name
+            let identifiers = [name, details?["family"] as? String ?? ""] + (details?["families"] as? [String] ?? [])
+            // Ollama's hosted models end in "cloud", as in name:120b-cloud. A local model may just be named that way.
+            let tag = name.lowercased()
+            if model["remote_host"] != nil || model["remote_model"] != nil || tag.hasSuffix(":cloud") || tag.hasSuffix("-cloud") {
+                hidden.append(["name": name, "reason": "it runs on Ollama's servers, not on this Mac."])
+            } else if identifiers.contains(where: { $0.localizedCaseInsensitiveContains("qwen") }) {
+                hidden.append(["name": name, "reason": "Margin does not support Qwen models."])
+            } else { usable.append(name) }
         }
+        return (usable, hidden)
     }
     static func ask(_ prompt: String, model: String, system: String = studyInstructions) async throws -> String {
         guard await installed().contains(model) else { throw failure("Start Ollama or choose Apple Intelligence.") }
-        var request = URLRequest(url: base.appending(path: "chat"), timeoutInterval: 180)
+        var request = URLRequest(url: base.appending(path: "chat"), timeoutInterval: 600)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         let body: [String:Any] = ["model":model,"stream":false,"messages":[
@@ -409,10 +428,11 @@ enum LocalModels {
     }
 
     // onUpdate receives the complete answer so far. Cancel the calling Task to stop.
-    static func stream(_ prompt: String, model: String, system: String = studyInstructions, onUpdate: @MainActor (String) -> Void) async throws -> String {
+    static func stream(_ prompt: String, model: String, system: String = studyInstructions,
+                       onEvent: @MainActor (StreamEvent) -> Void = { _ in }, onUpdate: @MainActor (String) -> Void) async throws -> String {
         guard await installed().contains(model) else { throw failure("Start Ollama or choose Apple Intelligence.") }
         try Task.checkCancellation()
-        var request = URLRequest(url: base.appending(path: "chat"), timeoutInterval: 180)
+        var request = URLRequest(url: base.appending(path: "chat"), timeoutInterval: 600)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONSerialization.data(withJSONObject: ["model":model,"stream":true,"messages":[
@@ -435,7 +455,12 @@ enum LocalModels {
                 text += chunk
                 await onUpdate(text)
             }
-            if result["done"] as? Bool == true { done = true; break }
+            else { await onEvent(.active) }
+            if result["done"] as? Bool == true {
+                done = true
+                if result["done_reason"] as? String == "length" { await onEvent(.cut) }
+                break
+            }
         }
         try Task.checkCancellation()
         guard done, !text.isEmpty else { throw failure("No complete answer from Ollama. Try another model.") }
@@ -444,16 +469,23 @@ enum LocalModels {
 }
 
 // Foundation Models emits snapshots, matching LocalModels.stream's callback contract.
-func streamAnswer(_ prompt: String, system: String = studyInstructions, onUpdate: @MainActor (String) -> Void) async throws -> String {
+func streamAnswer(_ prompt: String, system: String = studyInstructions,
+                  onEvent: @MainActor (StreamEvent) -> Void = { _ in }, onUpdate: @MainActor (String) -> Void) async throws -> String {
     guard SystemLanguageModel.default.isAvailable else {
         throw failure("Enable Apple Intelligence in System Settings and wait for the model to download.")
     }
     let session = LanguageModelSession(instructions: system)
     var text = ""
-    for try await snapshot in session.streamResponse(to: prompt) {
-        try Task.checkCancellation()
-        text = snapshot.content
-        await onUpdate(text)
+    do {
+        for try await snapshot in session.streamResponse(to: prompt) {
+            try Task.checkCancellation()
+            text = snapshot.content
+            await onUpdate(text)
+        }
+    } catch let error as LanguageModelSession.GenerationError {
+        // Ran out of room partway through: keep what it wrote and mark it as cut off.
+        guard case .exceededContextWindowSize = error, !text.isEmpty else { throw error }
+        await onEvent(.cut)
     }
     try Task.checkCancellation()
     return text
@@ -483,7 +515,7 @@ func describeFailure(_ error: Error, cloud: String? = nil) -> String {
         case .assetsUnavailable:
             return "apple|Apple Intelligence isn't ready. Turn it on in System Settings and let it finish downloading."
         case .exceededContextWindowSize:
-            return "model|That's too much text for this model. Choose Selection only or ask something shorter."
+            return "model|That's too much text for this model. Set “Sees” to highlight, or ask something shorter."
         case .guardrailViolation, .refusal:
             return "model|Apple Intelligence declined to answer. Rephrase the question or switch models."
         case .rateLimited, .concurrentRequests:
@@ -513,11 +545,18 @@ func failure(_ message: String) -> NSError {
 struct Library {
     let file: URL
     typealias Note = [String:Any]
+    // Told to the user once, in the next note they open.
+    static var notice = ""
+    var backup: URL { file.deletingLastPathComponent().appending(path:"notes-backup.json") }
+
+    private func parse(_ url: URL) throws -> [Note]? {
+        // A file that cannot be read at all (permissions, disk) throws. It is not damaged, so leave it alone.
+        try JSONSerialization.jsonObject(with:Data(contentsOf:url), options:[]) as? [Note]
+    }
     func load() throws -> [Note] {
         guard FileManager.default.fileExists(atPath:file.path) else { return [] }
-        guard var notes = try JSONSerialization.jsonObject(with:Data(contentsOf:file)) as? [Note] else {
-            throw failure("Could not read note history.")
-        }
+        let data = try Data(contentsOf:file)
+        guard var notes = (try? JSONSerialization.jsonObject(with:data)) as? [Note] else { return try recover() }
         var changed = false
         for i in notes.indices where notes[i]["id"] == nil {
             notes[i]["id"] = UUID().uuidString
@@ -526,19 +565,50 @@ struct Library {
         if changed { try write(notes) }
         return notes
     }
+    // The file is not valid JSON. Keep it under another name, then go back to the last daily
+    // copy, or start empty, so that new notes can still be saved.
+    private func recover() throws -> [Note] {
+        let stamp = DateFormatter()
+        stamp.locale = Locale(identifier:"en_US_POSIX")
+        stamp.dateFormat = "yyyy-MM-dd-HHmmss-SSS"
+        let damaged = file.deletingLastPathComponent().appending(path:"notes-damaged-\(stamp.string(from:Date())).json")
+        try FileManager.default.moveItem(at:file,to:damaged)
+        let saved = try? parse(backup)
+        try write(saved ?? [])
+        Self.notice = (saved == nil
+            ? "Your notes file was damaged, so Margin started a new one."
+            : "Your notes file was damaged, so Margin went back to its last daily copy. The newest notes may be missing.")
+            + " The damaged file is kept as \(damaged.lastPathComponent) in Library → Application Support → Margin Anywhere."
+        return saved ?? []
+    }
+    // Copies the current file aside, at most once a day unless forced.
+    private func backUp(force: Bool = false) {
+        guard FileManager.default.fileExists(atPath:file.path) else { return }
+        let changed = (try? FileManager.default.attributesOfItem(atPath:backup.path))?[.modificationDate] as? Date
+        if !force, let changed, Date().timeIntervalSince(changed) < 86_400 { return }
+        guard let data = try? Data(contentsOf:file) else { return }
+        try? data.write(to:backup,options:.atomic)
+    }
     func write(_ notes: [Note]) throws {
         try FileManager.default.createDirectory(at:file.deletingLastPathComponent(),withIntermediateDirectories:true)
         try JSONSerialization.data(withJSONObject:notes).write(to:file,options:.atomic)
     }
+    // When another window saved this note first, the error carries that version so the page can
+    // merge the two: "conflict|<note as JSON>". "deleted|" means another window removed it.
     func update(_ text:String, delete:Bool) throws {
         guard let note = try JSONSerialization.jsonObject(with:Data(text.utf8)) as? Note,
               let id = note["id"] as? String else { throw failure("Missing note ID.") }
         var notes = try load()
         let index = notes.firstIndex { $0["id"] as? String == id }
         let previous = index.flatMap { notes[$0]["revision"] as? Int } ?? 0
-        guard previous == (note["revision"] as? Int ?? 0), index != nil || note["revision"] == nil else {
-            throw failure("This note changed in another pane. Reopen it from History.")
+        guard index != nil || note["revision"] == nil else {
+            throw failure("deleted|This note was deleted in another window.")
         }
+        if let index, previous != (note["revision"] as? Int ?? 0) {
+            let stored = try JSONSerialization.data(withJSONObject:notes[index])
+            throw failure("conflict|" + String(decoding:stored,as:UTF8.self))
+        }
+        backUp()
         if let index { notes.remove(at:index) }
         if !delete {
             var updated = note
@@ -546,6 +616,8 @@ struct Library {
             notes.insert(updated,at:0)
         }
         try write(notes)
+        // A deleted note should not live on in the daily copy.
+        if delete { backUp(force:true) }
     }
 }
 
@@ -570,7 +642,7 @@ func copySelection(_ app:NSRunningApplication) async -> String {
         try? await Task.sleep(for:.milliseconds(30))
         guard app.isActive else { break }
         if pasteboard.changeCount != before, let text = pasteboard.string(forType:.string) {
-            return String(text.trimmingCharacters(in:.whitespacesAndNewlines).prefix(2400))
+            return String(text.trimmingCharacters(in:.whitespacesAndNewlines).prefix(excerptLimit))
         }
     }
     return ""
