@@ -64,7 +64,54 @@ let testDefaults = UserDefaults(suiteName: suite)!
         check("reject unsafe endpoint", (try? CloudModels.make(["provider":"compatible","model":"example","baseURL":url])) == nil)
     }
     let dummy = UUID().uuidString
-    check("generic provider error", CloudModels.httpFailure(400,model:config) == "model|example couldn't answer (400).")
+    check("generic provider error", CloudModels.httpFailure(418,model:config) == "model|example couldn't answer (418).")
+    check("refused request explains itself", CloudModels.httpFailure(400,model:config).contains("too long"))
+    func sent(_ provider: String) throws -> [String:Any] {
+        let model = try CloudModels.make(["provider":provider,"model":"example","baseURL":"https://example.test/v1"])
+        let request = try CloudModels.makeRequest(model,key:"",prompt:"p",system:"s",maxTokens:50)
+        return try JSONSerialization.jsonObject(with:request.httpBody ?? Data()) as? [String:Any] ?? [:]
+    }
+    let openAI = try sent("openai"), compatible = try sent("compatible")
+    check("OpenAI token limit name",openAI["max_completion_tokens"] as? Int == 50 && openAI["max_tokens"] == nil)
+    check("compatible token limit name",compatible["max_tokens"] as? Int == 50 && compatible["max_completion_tokens"] == nil)
+    check("cut answers noticed",
+          CloudModels.reachedLimit(["delta":["stop_reason":"max_tokens"]],provider:"anthropic") &&
+          CloudModels.reachedLimit(["choices":[["finish_reason":"length"]]],provider:"openai") &&
+          CloudModels.reachedLimit(["candidates":[["finishReason":"MAX_TOKENS"]]],provider:"gemini") &&
+          !CloudModels.reachedLimit(["choices":[["finish_reason":"stop"]]],provider:"openai"))
+    let sorted = LocalModels.sort([["name":"llama3:latest"],["name":"big:120b-cloud"],["name":"far","remote_host":"https://ollama.com"],
+                                   ["name":"mine","details":["family":"qwen3"]],["name":"cloudy-notes:latest"]])
+    check("local models kept",sorted.usable == ["llama3:latest","cloudy-notes:latest"])
+    check("left-out models have reasons",sorted.hidden.count == 3 && sorted.hidden.allSatisfy { !($0["reason"] ?? "").isEmpty })
+    check("answer lengths",AnswerLength.normal.apply(studyInstructions) == studyInstructions &&
+          AnswerLength.short.apply(studyInstructions).contains("60 words") && AnswerLength.detailed.apply(studyInstructions).contains("350 words"))
+
+    KeyLayout.apply([0:"Q",12:"A",18:"&",41:"M"])
+    check("shortcuts follow the letters",KeyLayout.codes["A"] == 12 && KeyLayout.codes["Q"] == 0 && KeyLayout.codes["M"] == 41)
+    check("numbers keep their place",KeyLayout.codes["1"] == 18)
+    check("page layout map",KeyLayout.page["KeyQ"] == "A" && KeyLayout.page["Semicolon"] == "M")
+    KeyLayout.apply([:])
+
+    // Notes: two windows, and a damaged file.
+    let notesFolder = folder.appendingPathComponent("notes-" + UUID().uuidString)
+    let library = Library(file:notesFolder.appendingPathComponent("notes.json"))
+    func rejection(_ text: String, delete: Bool = false) -> String {
+        do { try library.update(text,delete:delete); return "" } catch { return error.localizedDescription }
+    }
+    check("first save",rejection(#"{"id":"a","items":[]}"#).isEmpty)
+    check("second save",rejection(#"{"id":"a","revision":1,"items":[]}"#).isEmpty)
+    let conflict = rejection(#"{"id":"a","revision":1,"items":[]}"#)
+    check("conflict carries the saved note",conflict.hasPrefix("conflict|") && conflict.contains(#""revision":2"#))
+    check("deleted elsewhere",rejection(#"{"id":"b","revision":4,"items":[]}"#).hasPrefix("deleted|"))
+    try Data("[{\"id\":\"a\",".utf8).write(to:library.file)
+    let recovered = try library.load()
+    let kept = try FileManager.default.contentsOfDirectory(atPath:notesFolder.path).filter { $0.hasPrefix("notes-damaged-") }
+    check("damaged file goes back to the daily copy",recovered.first?["id"] as? String == "a" && kept.count == 1 && Library.notice.contains("daily copy"))
+    check("saving works again",rejection(#"{"id":"c","items":[]}"#).isEmpty)
+    check("delete",rejection(#"{"id":"c","revision":1,"items":[]}"#,delete:true).isEmpty)
+    let copy = try String(contentsOf:library.backup,encoding:.utf8)
+    check("deleted note leaves the daily copy",!copy.contains(#""c""#))
+    Library.notice = ""
     check("provider credential error",CloudModels.httpFailure(401,model:config).contains("Settings"))
     try CloudModels.add(config,key:dummy)
     check("fake vault lookup", CloudModels.key(for:config.id) == dummy && CloudModels.all() == [config])
@@ -126,6 +173,8 @@ let testDefaults = UserDefaults(suiteName: suite)!
 
     let configWeb = WKWebViewConfiguration()
     configWeb.websiteDataStore = .nonPersistent()
+    configWeb.userContentController.addUserScript(WKUserScript(
+        source:try String(contentsOfFile:"vendor/katex.min.js",encoding:.utf8),injectionTime:.atDocumentStart,forMainFrameOnly:true))
     let web = WKWebView(frame:CGRect(x:0,y:0,width:480,height:360),configuration:configWeb)
     let html = try String(contentsOfFile:"index.html",encoding:.utf8)
     let mock = try String(contentsOfFile:"tests/Bridge.js",encoding:.utf8)
