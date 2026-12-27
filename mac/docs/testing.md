@@ -2,7 +2,7 @@
 
 Run `./mac/test.sh` from the repository root on macOS 26 or later with the Swift toolchain installed. The suite compiles a temporary command-line executable and loads the real note page in an offscreen, nonpersistent WebView. It uses isolated defaults, temporary files, a fake Keychain and simulated replies. It leaves the installed app and open notes alone.
 
-The checks cover the pane pool, size picker, opacity, model configuration, Dreaming, Markdown, streaming, errors and Settings. Physical dragging, live provider connections and system permissions still need manual checks.
+The checks cover the pane pool, size picker, opacity, model configuration, Dreaming, saving, keyboard layouts, Markdown and formulas, streaming, errors and Settings. Physical dragging, live provider connections and system permissions still need manual checks.
 
 ## Live tests
 
