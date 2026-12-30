@@ -765,9 +765,13 @@ class Companion: NSObject, NSApplicationDelegate, NSMenuDelegate, WKScriptMessag
         button.wantsLayer = true
         button.image = NSImage(size:NSSize(width:36,height:36),flipped:true) { rect in
             NSBezierPath(ovalIn:rect).addClip()
-            let colors = [0x7a1f3d,0xd9748f,0xf0a35e].map { rgb in
-                NSColor(srgbRed:CGFloat(rgb >> 16)/255,green:CGFloat(rgb >> 8 & 255)/255,
-                        blue:CGFloat(rgb & 255)/255,alpha:1)
+            // Typed step by step: older compilers give up on this as one expression.
+            let hexes: [Int] = [0x7a1f3d,0xd9748f,0xf0a35e]
+            let colors: [NSColor] = hexes.map { (rgb: Int) -> NSColor in
+                let red = CGFloat((rgb >> 16) & 255) / 255
+                let green = CGFloat((rgb >> 8) & 255) / 255
+                let blue = CGFloat(rgb & 255) / 255
+                return NSColor(srgbRed:red,green:green,blue:blue,alpha:1)
             }
             NSGradient(colors:colors)?.draw(in:rect,angle:10)
             NSColor.white.setFill()
@@ -930,7 +934,10 @@ class Companion: NSObject, NSApplicationDelegate, NSMenuDelegate, WKScriptMessag
         status.addItem(withTitle: "Settings…", action: #selector(openSettings), keyEquivalent: "").target = self
         let sizing = status.addItem(withTitle: "Window size…", action: #selector(openSizing), keyEquivalent: "")
         sizing.target = self
+        // Only the macOS 27 SDK (Swift 6.4) has this property.
+        #if compiler(>=6.4)
         if #available(macOS 27, *) { sizing.preferredImageVisibility = .visible }
+        #endif
         sizing.image = NSImage(systemSymbolName: "arrow.up.left.and.arrow.down.right", accessibilityDescription: nil)?
             .withSymbolConfiguration(.init(pointSize: 13, weight: .medium))
         status.addItem(withTitle: "Take a Quick Tour…", action: #selector(openTour), keyEquivalent: "").target = self

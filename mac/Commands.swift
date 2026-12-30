@@ -18,8 +18,11 @@ enum KeyLayout {
         }
         // Layouts that need Shift for numbers keep the number's usual place.
         codes = Binding.keys.merging(found) { _, new in new }
-        let physical = Dictionary(uniqueKeysWithValues: Binding.keys.map { ($0.value, ($0.key.first!.isNumber ? "Digit" : "Key") + $0.key) })
-            .merging(punctuation) { name, _ in name }
+        var physical: [Int:String] = punctuation
+        for (name, code) in Binding.keys {
+            let isNumber = name.first?.isNumber ?? false
+            physical[code] = (isNumber ? "Digit" : "Key") + name
+        }
         page = [:]
         for (letter, code) in found { if let name = physical[code] { page[name] = letter } }
     }
